@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+# Datos crudos (se documenta cómo obtenerlos); los procesados SÍ se versionan
+modulo_*/data/raw/*
+!modulo_*/data/raw/.gitkeep

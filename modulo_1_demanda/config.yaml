@@ -1,0 +1,79 @@
+# Módulo 1 — Pronóstico de demanda y planeación de la operación.
+# Se puede sobrescribir cualquier valor sin editar código:
+#   python run_experiment.py --module 1 --lr 0.001 --cuantil 0.9 --ocupacion 0.85
+#   python run_experiment.py --module 1 --set red.unidades=128 particion.n_origenes=4
+
+datos:
+  archivo_crudo: modulo_1_demanda/data/raw/operacion_pasajeros.csv   # datos.gov.co eh75-8ah6 (no se versiona)
+  archivo_procesado: modulo_1_demanda/data/processed/series_ruta_dia.parquet
+  rutas: []                # TODO: 3–5 rutas representativas (origen-destino con DIVIPOLA)
+  fecha_inicio: null
+  fecha_fin: null
+
+particion:
+  horizonte: 30
+  n_origenes: 6
+  paso_origen: 30
+  incluir_temporada_alta_en_prueba: true
+
+referencia:
+  ingenuo_estacional: {periodo: 7}
+  estadistico: {tipo: sarima}        # sarima | ets | lineal
+
+red:
+  tipo: gru                # mlp | lstm | gru | conv1d
+  modelo_global: true
+  ventana: 28
+  capas: 2
+  unidades: 64
+  dropout: 0.2
+  weight_decay: 0.0001
+  optimizador: adam
+  lr: 0.001
+  epocas: 200
+  batch_size: 64
+  paciencia: 20
+
+perdida:
+  puntual: poisson         # poisson | binomial_negativa | mse
+  cuantiles: [0.9]
+
+busqueda:
+  metodo: aleatoria
+  n_configuraciones: 16    # presupuesto explícito (12–20 por familia)
+
+semillas:
+  base: 42
+  n_semillas: 30
+
+# --- Parámetros operativos (preguntas de negocio) ---------------------------
+# Todo valor tomado de una norma se cita desde la fuente primaria (campo "fuente").
+# Los null están pendientes: no llenarlos con números sin fuente.
+operacion:
+  cuantil: 0.9             # 0.5 = puntual; 0.9 = P90
+  ocupacion_objetivo: null
+  horas_operacion_dia: null
+  clases_vehiculo:
+    - {nombre: bus, capacidad: null, fuente: null}
+    - {nombre: buseta, capacidad: null, fuente: null}
+    - {nombre: microbus, capacidad: null, fuente: null}
+  rutas: []                # [{id: "05001-11001", tiempo_ciclo_h: null, clase_vehiculo: bus}]
+  conductores:
+    jornada_max_h_dia: null
+    jornada_max_h_semana: null
+    descanso_min: null
+    ausentismo: null
+    fuente_normativa: null # TODO: norma colombiana vigente, fuente oficial
+  costos:
+    pasajero_no_atendido: null
+    vehiculo_dia_ocioso: null
+    arriendo_vehiculo_dia: null
+
+artefactos:
+  dir: modulo_1_demanda/artifacts
+
+demo:
+  rutas_max: 2
+  epocas: 5
+  n_configuraciones: 1
+  n_semillas: 2

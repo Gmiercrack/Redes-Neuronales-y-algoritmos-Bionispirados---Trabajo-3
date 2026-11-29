@@ -1,6 +1,6 @@
-"""Dimensionamiento de flota y conductores (preguntas de negocio 1–4).
+"""Dimensionamiento de flota y conductores (fleet.py) — preguntas de negocio 1–4.
 
-Todos los parámetros vienen de configs/operacion.yaml. Falta escribir y justificar la
+Todos los parámetros vienen de config.yaml (sección operacion). Falta escribir y justificar la
 formulación en el reporte (capacidad, ocupación objetivo, vueltas por vehículo y día,
 sentido de regreso, jornada, descansos y ausentismo).
 """

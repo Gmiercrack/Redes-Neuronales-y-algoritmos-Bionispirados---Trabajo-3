@@ -1,7 +1,7 @@
 """Figuras del Módulo 1, regenerables desde los resultados guardados en results/ y models/."""
 from pathlib import Path
 
-DIR_FIGURAS = Path(__file__).resolve().parents[1] / "figures"
+DIR_FIGURAS = Path(__file__).resolve().parents[1] / "artifacts" / "figures"
 
 
 def generar_todas():

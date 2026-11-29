@@ -17,10 +17,8 @@ Pronóstico de pasajeros por ruta y por día a 30 días, y dimensionamiento de f
 ## Estructura
 
 ```
-modulo1_demanda/
-├── configs/
-│   ├── experimento.yaml   # rutas, ventanas, hiperparámetros, cuantil, semillas
-│   └── operacion.yaml     # capacidad, ocupación, tiempos de ciclo, jornada, costos
+modulo_1_demanda/
+├── config.yaml            # experimento + parámetros operativos (flota y conductores)
 ├── data/{raw,processed,external}/
 ├── notebooks/             # exploración y análisis descriptivo
 ├── src/
@@ -29,26 +27,20 @@ modulo1_demanda/
 │   ├── referencia.py      # ingenuo estacional + SARIMA / ETS / regresión lineal
 │   ├── redes.py           # MLP con rezagos + LSTM/GRU/Conv1D
 │   ├── perdidas.py        # Poisson / binomial negativa y pérdida cuantílica
-│   ├── evaluacion.py      # origen rodante, MAE, RMSE, MASE, cobertura, error por horizonte
-│   ├── operacion.py       # flota y conductores a partir del pronóstico
-│   ├── figuras.py         # todas las figuras del módulo, regenerables
-│   └── run.py             # punto de entrada (un solo comando)
-├── models/                # modelos entrenados (la app no reentrena)
-├── figures/
-└── results/               # métricas en CSV/JSON
+│   ├── evaluate.py        # origen rodante, MAE, RMSE, MASE, cobertura, error por horizonte
+│   ├── fleet.py           # flota y conductores a partir del pronóstico
+│   ├── figuras.py         # figuras del módulo, regenerables
+│   ├── predict.py         # contrato para la app: predict_demand(ruta, ocupacion_obj, cuantil)
+│   └── run.py             # orquestación (se llama desde run_experiment.py)
+└── artifacts/             # pesos, metrics.json y figures/ (la app no reentrena)
 ```
 
-## Uso (previsto)
+## Uso
 
 ```bash
-# Experimento completo
-python -m modulo1_demanda.src.run --config modulo1_demanda/configs/experimento.yaml
-
-# Demostración (< 2 min)
-python -m modulo1_demanda.src.run --config modulo1_demanda/configs/experimento.yaml --demo
-
-# Cambiar parámetros sin editar código
-python -m modulo1_demanda.src.run --set modelo.lr=0.0005 operacion.cuantil=0.9
+python run_experiment.py --module 1 --demo
+python run_experiment.py --module 1 --lr 0.0005 --cuantil 0.9 --ocupacion 0.85
+python run_experiment.py --module 1 --set red.tipo=lstm particion.n_origenes=4
 ```
 
 ## Checklist del enunciado
@@ -63,7 +55,7 @@ python -m modulo1_demanda.src.run --set modelo.lr=0.0005 operacion.cuantil=0.9
 - [ ] 7. Pérdida para conteos + al menos un cuantil alto (P90)
 - [ ] 8. Evaluación: origen rodante a 30 días; MAE, RMSE, MASE por ruta y agregado; error por horizonte (1–7, 8–14, 15–30); cobertura y pérdida cuantílica; al menos una temporada alta en prueba
 
-**Preguntas de negocio** (los parámetros van en `configs/operacion.yaml`, y los que vengan de normas se citan desde la fuente primaria)
+**Preguntas de negocio** (los parámetros van en `config.yaml`, sección `operacion`, y los que vengan de normas se citan desde la fuente primaria)
 - [ ] 1. Flota: fórmula, despachos y vehículos por ruta/día; sensibilidad a ±10 % de demanda
 - [ ] 2. Conductores: jornada máxima, descansos, ausentismo; normativa colombiana vigente
 - [ ] 3. Valor del pronóstico: puntual vs. cuantil alto; pasajeros sin atender y vehículos-día sobrantes; costo asimétrico
