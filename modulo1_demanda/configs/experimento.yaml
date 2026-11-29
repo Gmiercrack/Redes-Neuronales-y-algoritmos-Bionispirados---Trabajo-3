@@ -1,0 +1,52 @@
+# Configuración de experimentos del Módulo 1.
+# Cualquier valor puede sobrescribirse desde la línea de comandos con --set clave=valor.
+
+datos:
+  archivo_procesado: modulo1_demanda/data/processed/series_ruta_dia.parquet
+  rutas: []                # TODO: lista de rutas analizadas (origen-destino, códigos DIVIPOLA)
+  fecha_inicio: null
+  fecha_fin: null
+
+particion:
+  horizonte: 30            # días a pronosticar
+  n_origenes: 6            # orígenes del esquema de origen rodante
+  paso_origen: 30          # días entre orígenes
+  incluir_temporada_alta_en_prueba: true
+
+referencia:
+  ingenuo_estacional:
+    periodo: 7             # mismo día de la semana anterior
+  estadistico:
+    tipo: sarima           # sarima | ets | lineal
+
+red:
+  tipo: lstm               # mlp | lstm | gru | conv1d
+  modelo_global: true      # true: un modelo para todas las rutas; false: uno por ruta
+  ventana: 28
+  capas: 2
+  unidades: 64
+  dropout: 0.2
+  weight_decay: 0.0001
+  optimizador: adam
+  lr: 0.001
+  epocas: 200
+  batch_size: 64
+  paciencia: 20            # parada temprana
+
+perdida:
+  puntual: poisson         # poisson | binomial_negativa | mse
+  cuantiles: [0.9]
+
+busqueda:
+  metodo: aleatoria        # aleatoria | optuna | grilla
+  n_configuraciones: 30
+
+semillas:
+  base: 42
+  n_semillas: 30
+
+demo:
+  rutas_max: 2
+  epocas: 5
+  n_configuraciones: 1
+  n_semillas: 2

@@ -1,0 +1,42 @@
+# Parámetros operativos para el dimensionamiento de flota y conductores.
+# Todo valor que venga de una norma debe citarse desde su fuente primaria (campo "fuente").
+# Los valores en null están pendientes: no los llenen con números sin fuente.
+
+dimensionamiento:
+  cuantil: 0.9             # null o 0.5 = pronóstico puntual; 0.9 = P90
+  ocupacion_objetivo: null # fracción de sillas ocupadas por despacho
+
+clases_vehiculo:
+  # Una entrada por clase; capacidad en sillas de pasajeros.
+  - nombre: bus
+    capacidad: null
+    fuente: null
+  - nombre: buseta
+    capacidad: null
+    fuente: null
+  - nombre: microbus
+    capacidad: null
+    fuente: null
+
+rutas:
+  # tiempo_ciclo_h = ida + regreso + tiempos en terminal
+  # Ejemplo de formato:
+  # - id: "05001-11001"
+  #   tiempo_ciclo_h: null
+  #   clase_vehiculo: bus
+  []
+
+operacion:
+  horas_operacion_dia: null
+
+conductores:
+  jornada_max_h_dia: null
+  jornada_max_h_semana: null
+  descanso_min: null
+  ausentismo: null          # fracción
+  fuente_normativa: null    # TODO: norma colombiana vigente, citada desde la fuente oficial
+
+costos:
+  pasajero_no_atendido: null
+  vehiculo_dia_ocioso: null
+  arriendo_vehiculo_dia: null
