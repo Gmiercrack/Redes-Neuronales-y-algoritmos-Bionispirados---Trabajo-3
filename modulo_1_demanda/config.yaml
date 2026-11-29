@@ -4,9 +4,17 @@
 #   python run_experiment.py --module 1 --set red.unidades=128 particion.n_origenes=4
 
 datos:
-  archivo_crudo: modulo_1_demanda/data/raw/operacion_pasajeros.csv   # datos.gov.co eh75-8ah6 (no se versiona)
+  archivo_crudo: modulo_1_demanda/data/raw/registros_rutas.csv   # bajado de la API (no se versiona)
   archivo_procesado: modulo_1_demanda/data/processed/series_ruta_dia.parquet
-  rutas: []                # TODO: 3–5 rutas representativas (origen-destino con DIVIPOLA)
+  # Propuesta (top por pasajeros, tipo ORIGEN). Verificar nombres con DIVIPOLA del DANE.
+  rutas:
+    - {origen: "05001", destino: "05615"}   # Medellín -> Rionegro
+    - {origen: "50001", destino: "11001"}   # Villavicencio -> Bogotá
+    - {origen: "66001", destino: "63001"}   # Pereira -> Armenia
+  incluir_regreso: true          # agrega el sentido contrario como otra serie
+  imputacion: estacional         # estacional | cero | ninguna
+  z_anomalo: 4.0                 # umbral del z robusto para marcar días anómalos
+  max_pasajeros_por_despacho: 60 # marca sobreocupación; ajustar con la capacidad citada
   fecha_inicio: null
   fecha_fin: null
 
