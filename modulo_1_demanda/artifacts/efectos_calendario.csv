@@ -1,0 +1,14 @@
+efecto,Medellín → Rionegro,Bogotá → Villavicencio,Villavicencio → Bogotá,Armenia → Pereira,Pereira → Armenia
+dow_Dom,0.84,0.98,1.13,1.15,1.07
+dow_Jue,0.98,0.93,0.97,0.86,0.9
+dow_Lun,1.07,1.02,1.04,1.0,1.0
+dow_Mar,0.99,0.99,0.96,0.88,0.9
+dow_Mié,0.98,0.93,0.94,0.85,0.87
+dow_Sáb,1.04,1.0,0.96,1.14,1.18
+dow_Vie,1.05,1.14,1.05,1.04,1.07
+festivo no lunes,0.63,0.78,0.79,0.93,0.88
+fin_de_anio,1.0,1.13,1.02,1.03,1.07
+puente sáb-dom,1.12,1.17,0.99,1.22,1.23
+regreso_puente (lun festivo),0.84,1.06,1.56,1.25,1.09
+semana_santa,0.93,1.59,1.29,1.1,1.1
+vispera_puente (vie),1.07,1.74,1.14,1.1,1.13

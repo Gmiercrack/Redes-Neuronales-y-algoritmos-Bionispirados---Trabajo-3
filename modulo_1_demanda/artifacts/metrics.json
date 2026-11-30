@@ -1,0 +1,44 @@
+{
+  "module": "modulo_1_demanda",
+  "model_name": "MLP_global_poisson_P90",
+  "trainable_params": 86204,
+  "search_budget": {
+    "configs_tested": 12,
+    "total_compute_min": 1.9562816222508748
+  },
+  "seeds_evaluated": 30,
+  "metrics": {
+    "MAE": {
+      "mean": 331.6298787434896,
+      "std": 9.21524818532485,
+      "min": 312.3656616210937,
+      "max": 349.3807373046875
+    },
+    "RMSE": {
+      "mean": 527.7925272623698,
+      "std": 12.528439362084839,
+      "min": 505.83294677734375,
+      "max": 550.8016967773438
+    },
+    "MASE": {
+      "mean": 0.9061473977102631,
+      "std": 0.02857779145873416,
+      "min": 0.8430688634202268,
+      "max": 0.9569895462974668
+    },
+    "cobertura": {
+      "mean": 0.9138167938931298,
+      "std": 0.018666101619140948,
+      "min": 0.8769083969465649,
+      "max": 0.9488549618320612
+    },
+    "pinball": {
+      "mean": 77.08286641438802,
+      "std": 2.871595877064127,
+      "min": 73.49555969238281,
+      "max": 86.53772735595703
+    }
+  },
+  "best_checkpoint": "modulo_1_demanda/artifacts/models/mlp.pt",
+  "figures_dir": "modulo_1_demanda/artifacts/figures/"
+}

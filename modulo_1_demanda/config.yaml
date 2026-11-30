@@ -4,76 +4,93 @@
 #   python run_experiment.py --module 1 --set red.unidades=128 particion.n_origenes=4
 
 datos:
-  archivo_crudo: modulo_1_demanda/data/raw/operacion_pasajeros.csv   # datos.gov.co eh75-8ah6 (no se versiona)
+  archivo_crudo: modulo_1_demanda/data/raw/registros_rutas.csv   # bajado de la API (no se versiona)
   archivo_procesado: modulo_1_demanda/data/processed/series_ruta_dia.parquet
-  rutas: []                # TODO: 3–5 rutas representativas (origen-destino con DIVIPOLA)
+  # Propuesta (top por pasajeros, tipo ORIGEN). Verificar nombres con DIVIPOLA del DANE.
+  rutas:
+    - {origen: "05001", destino: "05615"}   # Medellín -> Rionegro
+    - {origen: "50001", destino: "11001"}   # Villavicencio -> Bogotá
+    - {origen: "66001", destino: "63001"}   # Pereira -> Armenia
+  incluir_regreso: true          # agrega el sentido contrario como otra serie
+  imputacion: estacional         # estacional | cero | ninguna
+  min_frac_registros: 0.1        # días con muy pocos registros se tratan como faltantes
+  max_hueco_imputable: 7         # huecos más largos (p. ej. todo 2024) quedan en NaN y se excluyen
+  z_anomalo: 4.0                 # umbral del z robusto para marcar días anómalos
+  max_pasajeros_por_despacho: 60 # marca sobreocupación; ajustar con la capacidad citada
   fecha_inicio: null
   fecha_fin: null
 
 particion:
   horizonte: 30
-  n_origenes: 6
-  paso_origen: 30
-  incluir_temporada_alta_en_prueba: true
+  fin_entrenamiento: "2023-08-31"   # último día objetivo de entrenamiento
+  fin_validacion: "2023-12-31"      # validación: parada temprana y búsqueda de hiperparámetros
+  prueba_desde: "2025-03-01"        # orígenes rodantes de prueba; mismo conjunto para toda ventana W <= 56
+  prueba_hasta: "2025-10-31"        # último origen cuyo horizonte cabe antes del hueco de dic-2025
+  paso_origen: 7
 
 referencia:
   ingenuo_estacional: {periodo: 7}
   estadistico: {tipo: sarima}        # sarima | ets | lineal
 
-red:
-  tipo: gru                # mlp | lstm | gru | conv1d
+etapa: todo                # todo | referencia | busqueda | semillas | resumen | figuras
+
+red:                       # configuración usada en --demo (la final sale de la búsqueda)
+  tipo: mlp                # mlp | gru
   modelo_global: true
   ventana: 28
   capas: 2
   unidades: 64
-  dropout: 0.2
+  dropout: 0.1
   weight_decay: 0.0001
-  optimizador: adam
+  optimizador: adamw
   lr: 0.001
   epocas: 200
   batch_size: 64
   paciencia: 20
 
 perdida:
-  puntual: poisson         # poisson | binomial_negativa | mse
+  puntual: poisson         # poisson | mse
   cuantiles: [0.9]
 
 busqueda:
-  metodo: aleatoria
-  n_configuraciones: 16    # presupuesto explícito (12–20 por familia)
+  metodo: aleatoria        # búsqueda aleatoria (Bergstra y Bengio, 2012)
+  semilla: 0
+  n_configuraciones: 12    # por familia
+  familias: [mlp, gru]
+  espacio:
+    ventana: [14, 28, 56]
+    unidades: [32, 64, 128]
+    capas: [1, 2]
+    dropout: [0.0, 0.1, 0.3]
+    lr: [0.0003, 0.001, 0.003]
+    weight_decay: [0.0, 0.0001, 0.001]
 
 semillas:
   base: 42
   n_semillas: 30
 
 # --- Parámetros operativos (preguntas de negocio) ---------------------------
-# Todo valor tomado de una norma se cita desde la fuente primaria (campo "fuente").
-# Los null están pendientes: no llenarlos con números sin fuente.
+# Lo que viene de una norma lleva su fuente. Lo marcado SUPUESTO es una decisión del equipo:
+# se discute en el reporte y su efecto se mide en el análisis de sensibilidad.
 operacion:
-  cuantil: 0.9             # 0.5 = puntual; 0.9 = P90
-  ocupacion_objetivo: null
-  horas_operacion_dia: null
-  clases_vehiculo:
-    - {nombre: bus, capacidad: null, fuente: null}
-    - {nombre: buseta, capacidad: null, fuente: null}
-    - {nombre: microbus, capacidad: null, fuente: null}
-  rutas: []                # [{id: "05001-11001", tiempo_ciclo_h: null, clase_vehiculo: bus}]
+  cuantil: 0.9               # 0.5 = dimensionar con la media; 0.9 = con el P90
+  ocupacion_objetivo: 0.80   # SUPUESTO (política de la empresa)
+  percentil_capacidad: 0.99  # capacidad efectiva por clase = P99 de pasajeros por despacho (datos)
+  horas_operacion_dia: 18    # SUPUESTO: 05:00–23:00 (los datos muestran despachos de 0 a 23 h)
+  tiempo_terminal_h: 0.5     # SUPUESTO: alistamiento y abordaje en cada extremo
+  tiempo_viaje_h:            # SUPUESTO: tiempo de viaje de ida por corredor (reemplazar con datos de la empresa)
+    "05001-05615": 1.0       # Medellín – Rionegro
+    "11001-50001": 3.0       # Bogotá – Villavicencio
+    "63001-66001": 1.0       # Armenia – Pereira
   conductores:
-    jornada_max_h_dia: null
-    jornada_max_h_semana: null
-    descanso_min: null
-    ausentismo: null
-    fuente_normativa: null # TODO: norma colombiana vigente, fuente oficial
-  costos:
-    pasajero_no_atendido: null
-    vehiculo_dia_ocioso: null
-    arriendo_vehiculo_dia: null
+    jornada_max_h_dia: 10    # CST art. 161; Decreto 1393 de 1970, art. 56 (derogó lit. d num. 1 art. 162 CST); Ley 336/1996 art. 36 y PESV
+    jornada_max_h_semana: 42 # Ley 2101 de 2021, arts. 2 y 3 (42 h desde el 15-jul-2026, reforma CST art. 161)
+    dias_trabajo_semana: 6   # CST art. 172 (descanso dominical/semanal obligatorio: 1 día por cada 6 trabajados)
+    ausentismo: 0.05         # SUPUESTO
+  costo_relativo_deficit: [1, 2, 5, 10, 20, 50]   # costo de dejar sin atender una carga de vehículo (capacidad media) / costo de un despacho sobrante
 
 artefactos:
   dir: modulo_1_demanda/artifacts
 
 demo:
-  rutas_max: 2
-  epocas: 5
-  n_configuraciones: 1
-  n_semillas: 2
+  epocas: 40

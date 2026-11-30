@@ -1,0 +1,28 @@
+{
+  "planta_conductores_30d": {
+    "Medellín – Rionegro": 73,
+    "Bogotá – Villavicencio": 195,
+    "Armenia – Pereira": 73
+  },
+  "vehiculos_max_30d": {
+    "Medellín – Rionegro": 29,
+    "Bogotá – Villavicencio": 113,
+    "Armenia – Pereira": 30
+  },
+  "sensibilidad_10pct": {
+    "-0.1": {
+      "capacidad por vehículo": 10.9,
+      "demanda": -9.8,
+      "horas de operación": 8.5,
+      "ocupación objetivo": 10.9,
+      "tiempo de viaje": 0.0
+    },
+    "0.10000000000000003": {
+      "capacidad por vehículo": -9.0,
+      "demanda": 9.7,
+      "horas de operación": 0.0,
+      "ocupación objetivo": -9.0,
+      "tiempo de viaje": 8.5
+    }
+  }
+}
