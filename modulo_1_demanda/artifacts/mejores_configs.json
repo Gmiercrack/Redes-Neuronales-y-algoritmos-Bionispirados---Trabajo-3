@@ -1,0 +1,30 @@
+{
+  "mlp": {
+    "familia": "mlp",
+    "config": 4,
+    "ventana": 28,
+    "unidades": 128,
+    "capas": 2,
+    "dropout": 0.0,
+    "lr": 0.003,
+    "weight_decay": 0.001,
+    "val_loss": 1.0314762592315674,
+    "mejor_epoca": 8,
+    "segundos": 5.135885953903198,
+    "n_parametros": 86204
+  },
+  "gru": {
+    "familia": "gru",
+    "config": 1,
+    "ventana": 28,
+    "unidades": 64,
+    "capas": 2,
+    "dropout": 0.1,
+    "lr": 0.0003,
+    "weight_decay": 0.0,
+    "val_loss": 1.0314505100250244,
+    "mejor_epoca": 23,
+    "segundos": 59.934040546417236,
+    "n_parametros": 78524
+  }
+}

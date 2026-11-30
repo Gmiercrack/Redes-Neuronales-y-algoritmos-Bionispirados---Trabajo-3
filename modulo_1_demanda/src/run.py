@@ -144,8 +144,8 @@ def etapa_resumen(cfg, prep, esc, tau):
     meta = json.loads((d / "referencia_meta.json").read_text())
     _, _, prueba = prep.particiones(cfg, 28)
     modelos = {"Ingenuo estacional": (ref["naive"], ref["q_naive"]), "SARIMA": (ref["sarima"], ref["q_sarima"])}
-    for f in cfg["busqueda"]["familias"]:  # media de las 30 semillas = desempeño esperado de la red
-        modelos[f.upper() + " (media de semillas)"] = (red[f"{f}_mu"].mean(0), red[f"{f}_q"].mean(0))
+    for f in cfg["busqueda"]["familias"]:  # promedio de las predicciones de las 30 redes = ensamble (no es una red individual)
+        modelos[f.upper() + " (ensamble de 30 semillas)"] = (red[f"{f}_mu"].mean(0), red[f"{f}_q"].mean(0))
     tabla = pd.concat([ev.tabla_metricas(n, prueba, m, q, prep.rutas, esc, tau) for n, (m, q) in modelos.items()])
     tabla.to_csv(d / "metricas_prueba.csv", index=False)
     hor = pd.DataFrame({n: ev.error_por_horizonte(prueba, m, prep.rutas, esc) for n, (m, _) in modelos.items()},

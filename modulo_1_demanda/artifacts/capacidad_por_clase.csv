@@ -1,0 +1,6 @@
+clase_vehiculo,capacidad_efectiva
+AUTOMOVIL,4.0
+BUS,41.0
+BUSETA,25.0
+CAMIONETA,9.0
+MICROBUS,19.0

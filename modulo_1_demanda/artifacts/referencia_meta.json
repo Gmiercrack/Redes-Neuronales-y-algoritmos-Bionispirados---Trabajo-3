@@ -1,0 +1,34 @@
+{
+  "ingenuo": {
+    "configs_probadas": 1,
+    "segundos": 0.008652925491333008,
+    "n_parametros": 0
+  },
+  "sarima": {
+    "configs_probadas": 1,
+    "segundos": 17.47361159324646,
+    "por_ruta": {
+      "05001-05615": {
+        "aic": 1020.6537355128462,
+        "n_parametros": 11
+      },
+      "11001-50001": {
+        "aic": -63.517046366836865,
+        "n_parametros": 11
+      },
+      "50001-11001": {
+        "aic": 1794.8367498609596,
+        "n_parametros": 11
+      },
+      "63001-66001": {
+        "aic": -1314.1998766068036,
+        "n_parametros": 11
+      },
+      "66001-63001": {
+        "aic": -1378.9730305535295,
+        "n_parametros": 11
+      }
+    },
+    "n_parametros": 55
+  }
+}

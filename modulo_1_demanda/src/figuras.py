@@ -85,7 +85,7 @@ def fig_pronostico(cfg, d, fig_dir, prep, prueba):
             dias = pd.date_range(pd.Timestamp(o), periods=28)
             ax.fill_between(dias, mu_red[i, :28], q_red[i, :28], color=_color(fam.upper()), alpha=0.2, lw=0,
                             label=f"{fam.upper()}: media a P90" if j == 0 else None)
-            ax.plot(dias, mu_red[i, :28], color=_color(fam.upper()), lw=1.2, label=f"{fam.upper()} (media de 30 semillas)" if j == 0 else None)
+            ax.plot(dias, mu_red[i, :28], color=_color(fam.upper()), lw=1.2, label=f"{fam.upper()} (ensamble de 30 semillas)" if j == 0 else None)
             ax.plot(dias, ref["sarima"][i, :28], color=_color("SARIMA"), lw=1, ls="--", label="SARIMA" if j == 0 else None)
             ax.axvline(pd.Timestamp(o), color="#cccccc", lw=0.6, zorder=0)
         ax.set_title(f"{NOMBRES[ruta]} ({ruta})", loc="left", fontsize=10)
