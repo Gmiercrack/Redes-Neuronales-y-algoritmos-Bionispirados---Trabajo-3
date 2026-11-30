@@ -83,8 +83,9 @@ operacion:
     "11001-50001": 3.0       # Bogotá – Villavicencio
     "63001-66001": 1.0       # Armenia – Pereira
   conductores:
-    jornada_max_h_dia: 10    # Decreto 1393 de 1970, art. 56
-    jornada_max_h_semana: 42 # Ley 2101 de 2021, arts. 2 y 3 (42 h desde el 15-jul-2026)
+    jornada_max_h_dia: 10    # CST art. 161; Decreto 1393 de 1970, art. 56 (derogó lit. d num. 1 art. 162 CST); Ley 336/1996 art. 36 y PESV
+    jornada_max_h_semana: 42 # Ley 2101 de 2021, arts. 2 y 3 (42 h desde el 15-jul-2026, reforma CST art. 161)
+    dias_trabajo_semana: 6   # CST art. 172 (descanso dominical/semanal obligatorio: 1 día por cada 6 trabajados)
     ausentismo: 0.05         # SUPUESTO
   costo_relativo_deficit: [1, 2, 5, 10, 20, 50]   # costo de dejar sin atender una carga de vehículo (capacidad media) / costo de un despacho sobrante
 

@@ -12,11 +12,12 @@ Modelo (por ruta r y día d; parámetros en config.yaml, sección `operacion`):
                                                        sentido; el sentido con más demanda manda
     h_rd  = max(N_ab, N_ba) * T_r                      horas-conductor del día
     K_rd  = ceil( h_rd / J_dia )                       conductores en servicio ese día (J_dia = 10 h)
-    K_sem = ceil( sum_semana h / J_sem / (1 - a) )     planta de conductores (J_sem = 42 h, a = ausentismo)
+    K_sem = max(ceil(sum_sem h / J_sem / (1 - a)),     planta de conductores (J_sem = 42 h, descanso
+                ceil(max_d K_rd * (7 / d_trab) / (1 - a)))  semanal obligatorio CST art. 172, ausentismo a)
 
 Normas (citadas en el config):
-    Decreto 1393 de 1970, art. 56: jornada diaria de conductores <= 10 h.
-    Ley 2101 de 2021, arts. 2 y 3: jornada máxima semanal de 42 h a partir de julio de 2026.
+    CST arts. 161 y 172; Ley 2101 de 2021 (42 h/sem desde julio 2026); Decreto 1393 de 1970, art. 56
+    (derogó lit. d num. 1 art. 162 CST, tope 10 h/día); Ley 336 de 1996 art. 36 y PESV.
 """
 import math
 from pathlib import Path
@@ -28,12 +29,16 @@ RAIZ = Path(__file__).resolve().parents[2]
 
 
 def capacidades_y_mezcla(cfg: dict):
-    """Capacidad efectiva por clase y mezcla de clases por ruta, desde los registros."""
+    """Capacidad efectiva por clase y mezcla por ruta usando solo datos hasta fin_validacion."""
     op = cfg["operacion"]
     r = pd.read_parquet(RAIZ / Path(cfg["datos"]["archivo_procesado"]).with_name("registros_rutas.parquet"))
-    uno = r[r.despachos == 1]
+    fin_val = cfg.get("particion", {}).get("fin_validacion")
+    r_hist = r[r.fecha <= pd.Timestamp(fin_val)] if fin_val else r
+    if r_hist.empty:
+        r_hist = r
+    uno = r_hist[r_hist.despachos == 1]
     cap = uno.groupby("clase_vehiculo").pasajeros.quantile(op["percentil_capacidad"]).round()
-    ult = r[r.fecha >= r.fecha.max() - pd.Timedelta(days=365)]
+    ult = r_hist[r_hist.fecha >= r_hist.fecha.max() - pd.Timedelta(days=365)]
     mezcla = ult.groupby(["ruta", "clase_vehiculo"]).despachos.sum().unstack(fill_value=0)
     mezcla = mezcla.div(mezcla.sum(1), axis=0)
     cap_ruta = (mezcla * cap.reindex(mezcla.columns)).sum(1)
@@ -78,12 +83,17 @@ def dimensionar(demanda: pd.DataFrame, cfg: dict, cap_ruta: pd.Series, ocupacion
 
 
 def planta_conductores(flota: pd.DataFrame, cfg: dict) -> pd.Series:
-    """Conductores de nómina por corredor para cubrir las horas de la semana más cargada del periodo."""
+    """Conductores de nómina por corredor cubriendo horas semanales (Ley 2101/2021),
+    descanso semanal obligatorio (CST art. 172: 6 días laborados / 1 descanso) y ausentismo."""
     c = cfg["operacion"]["conductores"]
+    dias_trab = c.get("dias_trabajo_semana", 6)
+    factor_descanso = 7.0 / dias_trab
     f = flota.copy()
     f["semana"] = pd.to_datetime(f.fecha).dt.to_period("W")
-    sem = f.groupby(["corredor", "semana"]).horas_conductor.sum()
-    return (sem.groupby("corredor").max() / c["jornada_max_h_semana"] / (1 - c["ausentismo"])).apply(math.ceil)
+    por_horas = (f.groupby(["corredor", "semana"]).horas_conductor.sum()
+                   .groupby("corredor").max() / c["jornada_max_h_semana"] / (1 - c["ausentismo"]))
+    por_descanso = f.groupby("corredor").conductores_dia.max() * factor_descanso / (1 - c["ausentismo"])
+    return pd.concat([por_horas, por_descanso], axis=1).max(axis=1).apply(math.ceil)
 
 
 def sensibilidad(demanda: pd.DataFrame, cfg: dict, cap_ruta: pd.Series,
@@ -127,3 +137,17 @@ def valor_pronostico(y_real: np.ndarray, pron: np.ndarray, capacidad: np.ndarray
             "despachos_sobrantes": float(sobrantes.sum()),
             "despachos_planeados": float(desp_plan.sum()),
             "dias_con_deficit": int((sin_atender > 0).sum()), "dias": int(m.sum())}
+
+
+def valor_pronostico_corredor(df_eval: pd.DataFrame, col_pron: str, cap_ruta: pd.Series, cfg: dict) -> dict:
+    """Pregunta 3: pasajeros sin atender, despachos sobrantes y vehículos-día sobrantes por corredor."""
+    g = df_eval.dropna(subset=["real", col_pron]).copy()
+    cap = g.ruta.map(cap_ruta).to_numpy()
+    res = valor_pronostico(g["real"].to_numpy(), g[col_pron].to_numpy(), cap, cfg)
+    _, fl_plan = dimensionar(g[["ruta", "fecha", col_pron]].rename(columns={col_pron: "D"}), cfg, cap_ruta)
+    _, fl_real = dimensionar(g[["ruta", "fecha", "real"]].rename(columns={"real": "D"}), cfg, cap_ruta)
+    m = fl_plan.merge(fl_real, on=["corredor", "fecha"], suffixes=("_plan", "_real"))
+    veh_sobr = np.maximum(0, m["vehiculos_plan"] - m["vehiculos_real"])
+    res["vehiculos_dia_sobrantes"] = float(veh_sobr.sum())
+    res["vehiculos_dia_planeados"] = float(m["vehiculos_plan"].sum())
+    return res

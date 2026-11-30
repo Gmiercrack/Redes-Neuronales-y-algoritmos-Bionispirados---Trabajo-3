@@ -3,6 +3,7 @@ __pycache__/
 .venv/
 venv/
 .ipynb_checkpoints/
+Planificacion/
 # Datos crudos (se documenta cómo obtenerlos); los procesados SÍ se versionan
 modulo_*/data/raw/*
 !modulo_*/data/raw/.gitkeep

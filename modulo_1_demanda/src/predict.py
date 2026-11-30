@@ -66,23 +66,58 @@ def pronosticar(ruta: str, origen=None):
     return futuras, mu[0].numpy() * esc, q[0].numpy() * esc, real, familia
 
 
+def _ultimo_origen_valido(prep: Preparador, ruta: str, W: int) -> pd.Timestamp:
+    d = prep.datos[ruta]
+    f, y = d["fechas"], d["y_in"]
+    validos = [i for i in range(W, len(f) + 1) if not np.isnan(y[i - W:i]).any()]
+    i = validos[-1]
+    return f[i - 1] + pd.Timedelta(days=1)
+
+
 def predict_demand(ruta: str, ocupacion_obj: float = 0.80, cuantil: float = 0.90, origen=None) -> dict:
-    """Retorna pronóstico a 30 días, banda del cuantil alto, flota y conductores diarios.
+    """Retorna pronóstico a 30 días, banda del cuantil alto, despachos de la ruta
+    y flota/conductores del corredor (incorporando el sentido de regreso si existe).
 
     `cuantil`: 0.5 dimensiona con la media; 0.9 con el P90 del modelo. Valores intermedios se
     interpolan linealmente entre media y P90 (aproximación, documentada en el reporte).
     """
-    cfg, prep, _, _, cap_ruta, _ = _recursos()
+    cfg, prep, _, cr, cap_ruta, _ = _recursos()
+    _, ruta_reg = fleet._par(ruta)
+    tiene_regreso = ruta_reg in prep.rutas
+    if origen is None and tiene_regreso:
+        origen = min(_ultimo_origen_valido(prep, ruta, cr["ventana"]),
+                     _ultimo_origen_valido(prep, ruta_reg, cr["ventana"]))
+
     fechas, mu, q90, real, familia = pronosticar(ruta, origen)
-    tau_modelo = cfg["perdida"]["cuantiles"][0]
-    peso = np.clip((cuantil - 0.5) / (tau_modelo - 0.5), 0, 1)
+    tau_modelo = float(cfg["perdida"]["cuantiles"][0])
+    peso = float(np.clip((cuantil - 0.5) / (tau_modelo - 0.5), 0.0, 1.0))
+    nota_cuantil = None
+    if cuantil > tau_modelo:
+        nota_cuantil = f"cuantil {cuantil:.2f} acotado al cuantil entrenado ({tau_modelo:.2f})"
     D = mu + peso * (q90 - mu)
-    dem = pd.DataFrame({"ruta": ruta, "fecha": fechas, "D": D})
-    desp, flota = fleet.dimensionar(dem, cfg, cap_ruta, ocupacion_obj)
-    return {"ruta": ruta, "modelo": familia, "fechas": [x.date().isoformat() for x in fechas],
+    dem_ida = pd.DataFrame({"ruta": ruta, "fecha": fechas, "D": D})
+
+    desp_regreso = None
+    if tiene_regreso:
+        f_reg, mu_reg, q_reg, _, _ = pronosticar(ruta_reg, origen=fechas[0])
+        D_reg = mu_reg + peso * (q_reg - mu_reg)
+        dem_reg = pd.DataFrame({"ruta": ruta_reg, "fecha": f_reg, "D": D_reg})
+        dem_corr = pd.concat([dem_ida, dem_reg], ignore_index=True)
+    else:
+        dem_corr = dem_ida
+
+    desp_all, flota = fleet.dimensionar(dem_corr, cfg, cap_ruta, ocupacion_obj)
+    desp_ida = desp_all[desp_all.ruta == ruta].sort_values("fecha")
+    if tiene_regreso:
+        desp_regreso = desp_all[desp_all.ruta == ruta_reg].sort_values("fecha").despachos.tolist()
+    flota = flota.sort_values("fecha")
+
+    return {"ruta": ruta, "corredor": fleet._corredor(ruta), "ruta_regreso": ruta_reg if tiene_regreso else None,
+            "modelo": familia, "fechas": [x.date().isoformat() for x in fechas],
             "pronostico": mu.round(0).tolist(), "cuantil_alto": q90.round(0).tolist(),
             "demanda_dimensionamiento": D.round(0).tolist(), "real": [None if np.isnan(v) else float(v) for v in real],
-            "despachos": desp.despachos.tolist(), "vehiculos": flota.vehiculos.tolist(),
-            "conductores": flota.conductores_dia.tolist(),
+            "despachos": desp_ida.despachos.tolist(), "despachos_regreso": desp_regreso,
+            "vehiculos": flota.vehiculos.tolist(), "conductores": flota.conductores_dia.tolist(),
             "planta_conductores": int(fleet.planta_conductores(flota, cfg).iloc[0]),
-            "capacidad_media": float(cap_ruta[ruta]), "ocupacion_objetivo": ocupacion_obj, "cuantil": cuantil}
+            "capacidad_media": float(cap_ruta[ruta]), "ocupacion_objetivo": ocupacion_obj,
+            "cuantil": cuantil, "nota_cuantil": nota_cuantil}

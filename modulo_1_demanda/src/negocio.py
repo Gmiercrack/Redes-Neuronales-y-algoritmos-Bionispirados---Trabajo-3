@@ -25,8 +25,13 @@ def _predicciones_cosidas(cfg, prep, prueba, d):
     red = np.load(d / "pred_redes.npz")
     sem = pd.read_csv(d / "semillas.csv")
     fam = sem.groupby("familia").val_loss.mean().idxmin()
-    modelos = {"SARIMA": (ref["sarima"], ref["q_sarima"]),
-               fam.upper(): (red[f"{fam}_mu"].mean(0), red[f"{fam}_q"].mean(0))}
+    sem_f = sem[sem.familia == fam].reset_index(drop=True)
+    idx_mejor = int(sem_f["val_loss"].idxmin())
+    modelos = {
+        "SARIMA": (ref["sarima"], ref["q_sarima"]),
+        f"{fam.upper()} (mejor semilla)": (red[f"{fam}_mu"][idx_mejor], red[f"{fam}_q"][idx_mejor]),
+        f"{fam.upper()} (ensamble 30 semillas)": (red[f"{fam}_mu"].mean(0), red[f"{fam}_q"].mean(0)),
+    }
     usados = np.unique(prueba.origen)[::4]
     filas = []
     for i in np.where(np.isin(prueba.origen, usados))[0]:
@@ -39,24 +44,23 @@ def _predicciones_cosidas(cfg, prep, prueba, d):
 
 
 def pregunta_3(cfg, cos, cap_ruta):
-    """Dimensionar con la media o con el P90: pasajeros sin atender vs despachos sobrantes."""
+    """Dimensionar con la media o con el P90: pasajeros sin atender, despachos y vehículos-día sobrantes."""
     filas = []
     for modelo, g in cos.groupby("modelo"):
-        cap = g.ruta.map(cap_ruta).to_numpy()
         for base in ("media", "p90"):
-            r = fleet.valor_pronostico(g.real.to_numpy(), g[base].to_numpy(), cap, cfg)
+            r = fleet.valor_pronostico_corredor(g, base, cap_ruta, cfg)
             filas.append({"modelo": modelo, "dimensiona_con": base, **r})
     t = pd.DataFrame(filas)
+    cm = float(np.mean(list(cap_ruta)))
     for k in cfg["operacion"]["costo_relativo_deficit"]:
         # costo en "unidades de despacho": un despacho sobrante = 1; un pasajero sin atender = k / capacidad media
-        cm = float(np.mean(list(cap_ruta)))
         t[f"costo_k{k}"] = t.despachos_sobrantes + k * t.pasajeros_sin_atender / cm
     return t
 
 
 def pregunta_4(cfg, cos, cap_ruta, fam):
     """Temporada alta en prueba (Semana Santa 2025, 13–20 abr) frente a una semana normal."""
-    g = cos[cos.modelo == fam.upper()][["ruta", "fecha", "p90"]].rename(columns={"p90": "D"})
+    g = cos[cos.modelo == f"{fam.upper()} (ensamble 30 semillas)"][["ruta", "fecha", "p90"]].rename(columns={"p90": "D"})
     _, flota = fleet.dimensionar(g, cfg, cap_ruta)
     flota["fecha"] = pd.to_datetime(flota.fecha)
     ss = flota[(flota.fecha >= "2025-04-13") & (flota.fecha <= "2025-04-20")]
@@ -119,7 +123,9 @@ def main(cfg):
     d = RAIZ / cfg["artefactos"]["dir"]
     fig_dir = d / "figures"
     prep = Preparador(cargar_series(cfg), cfg["particion"]["horizonte"])
-    _, _, prueba = prep.particiones(cfg, 28)
+    mej_path = d / "mejores_configs.json"
+    W = int(next(iter(json.loads(mej_path.read_text()).values()))["ventana"]) if mej_path.exists() else int(cfg["red"]["ventana"])
+    _, _, prueba = prep.particiones(cfg, W)
     cap, mezcla, cap_ruta = fleet.capacidades_y_mezcla(cfg)
     cos, fam = _predicciones_cosidas(cfg, prep, prueba, d)
 

@@ -35,7 +35,10 @@ def _dir(cfg) -> Path:
 
 def _contexto(cfg):
     prep = Preparador(cargar_series(cfg), cfg["particion"]["horizonte"])
-    return prep, prep.escala_mase(cfg), cfg["perdida"]["cuantiles"][0]
+    cuantil_op = float(cfg["operacion"]["cuantil"])
+    tau = cuantil_op if 0.5 < cuantil_op < 1.0 else float(cfg["perdida"]["cuantiles"][0])
+    cfg["perdida"]["cuantiles"] = [tau]
+    return prep, prep.escala_mase(cfg), tau
 
 
 # --------------------------------------------------------------------------- referencia
@@ -142,11 +145,23 @@ def etapa_resumen(cfg, prep, esc, tau):
     sem = pd.read_csv(d / "semillas.csv")
     bus = pd.read_csv(d / "busqueda.csv")
     meta = json.loads((d / "referencia_meta.json").read_text())
-    _, _, prueba = prep.particiones(cfg, 28)
+    mejores = json.loads((d / "mejores_configs.json").read_text())
+    W_ref = int(next(iter(mejores.values()))["ventana"])
+    _, _, prueba = prep.particiones(cfg, W_ref)
     modelos = {"Ingenuo estacional": (ref["naive"], ref["q_naive"]), "SARIMA": (ref["sarima"], ref["q_sarima"])}
-    for f in cfg["busqueda"]["familias"]:  # promedio de las predicciones de las 30 redes = ensamble (no es una red individual)
-        modelos[f.upper() + " (ensamble de 30 semillas)"] = (red[f"{f}_mu"].mean(0), red[f"{f}_q"].mean(0))
-    tabla = pd.concat([ev.tabla_metricas(n, prueba, m, q, prep.rutas, esc, tau) for n, (m, q) in modelos.items()])
+    tablas = [ev.tabla_metricas(n, prueba, m, q, prep.rutas, esc, tau) for n, (m, q) in modelos.items()]
+    for f in cfg["busqueda"]["familias"]:
+        # Media de métricas de las 30 redes individuales (comparación justa 1-a-1 con SARIMA)
+        mus_f, qs_f = red[f"{f}_mu"], red[f"{f}_q"]
+        t_ind = pd.concat([ev.tabla_metricas(f.upper() + " (media 30 semillas)", prueba, mus_f[i], qs_f[i],
+                                             prep.rutas, esc, tau) for i in range(len(mus_f))])
+        t_ind = t_ind.groupby(["modelo", "ruta"], sort=False, as_index=False).mean()
+        tablas.append(t_ind)
+        # Promedio de las predicciones de las 30 redes = ensamble
+        nombre_ens = f.upper() + " (ensamble de 30 semillas)"
+        modelos[nombre_ens] = (mus_f.mean(0), qs_f.mean(0))
+        tablas.append(ev.tabla_metricas(nombre_ens, prueba, *modelos[nombre_ens], prep.rutas, esc, tau))
+    tabla = pd.concat(tablas, ignore_index=True)
     tabla.to_csv(d / "metricas_prueba.csv", index=False)
     hor = pd.DataFrame({n: ev.error_por_horizonte(prueba, m, prep.rutas, esc) for n, (m, _) in modelos.items()},
                        index=pd.RangeIndex(1, prep.H + 1, name="horizonte"))
@@ -154,7 +169,6 @@ def etapa_resumen(cfg, prep, esc, tau):
     bloques = pd.DataFrame({n: ev.por_bloques(hor[n].to_numpy()) for n in hor}).T
     bloques.to_csv(d / "error_por_bloque.csv")
 
-    mejores = json.loads((d / "mejores_configs.json").read_text())
     mejor_fam = min(cfg["busqueda"]["familias"], key=lambda f: sem[sem.familia == f].val_loss.mean())
     s = sem[sem.familia == mejor_fam]
     guardar_metrics(d / "metrics.json", "modulo_1_demanda", f"{mejor_fam.upper()}_global_poisson_P90",
@@ -179,6 +193,7 @@ def etapa_resumen(cfg, prep, esc, tau):
 
 # --------------------------------------------------------------------------- demo
 def _demo(cfg, prep, esc, tau):
+    from modulo_1_demanda.src import fleet
     cr = copy.deepcopy(cfg["red"])
     cr["epocas"] = cfg["demo"]["epocas"]
     ent, val, prueba = prep.particiones(cfg, int(cr["ventana"]))
@@ -190,9 +205,30 @@ def _demo(cfg, prep, esc, tau):
     q_n = naive * referencia.ajustar_cuantil_ingenuo(ent, tau, len(prep.rutas))[prueba.ruta]
     tabla = pd.concat([ev.tabla_metricas("Ingenuo estacional", prueba, naive, q_n, prep.rutas, esc, tau),
                        ev.tabla_metricas(cr["tipo"].upper(), prueba, mu, q, prep.rutas, esc, tau)])
+
+    # Dimensionamiento operativo en vivo (responde a --ocupacion y --cuantil)
+    _, _, cap_ruta = fleet.capacidades_y_mezcla(cfg)
+    ult_origen = prueba.origen.max()
+    m_ult = prueba.origen == ult_origen
+    usar_q = float(cfg["operacion"]["cuantil"]) > 0.5
+    filas_dem = []
+    for idx in np.where(m_ult)[0]:
+        ruta = prep.rutas[prueba.ruta[idx]]
+        fechas = pd.date_range(pd.Timestamp(ult_origen), periods=prep.H)
+        D = q[idx] if usar_q else mu[idx]
+        filas_dem.append(pd.DataFrame({"ruta": ruta, "fecha": fechas, "D": D}))
+    _, flota = fleet.dimensionar(pd.concat(filas_dem, ignore_index=True), cfg, cap_ruta)
+    planta = fleet.planta_conductores(flota, cfg)
+
     print(f"\nRed {cr['tipo']} | ventana {cr['ventana']} | {redes.n_parametros(modelo)} parámetros | "
-          f"{len(hist['ent'])} épocas en {time.time() - t0:.1f}s | cuantil {tau}")
+          f"{len(hist['ent'])} épocas en {time.time() - t0:.1f}s | cuantil {cfg['operacion']['cuantil']} | "
+          f"ocupación {cfg['operacion']['ocupacion_objetivo']:.0%}")
     print(tabla.round(3).to_string(index=False))
+    print("\nFlota máxima y planta de conductores (último origen de prueba, 30 días):")
+    res_op = pd.DataFrame({"vehiculos_max": flota.groupby("corredor").vehiculos.max(),
+                           "conductores_dia_max": flota.groupby("corredor").conductores_dia.max(),
+                           "planta_conductores": planta})
+    print(res_op.to_string())
 
 
 def main(cfg: dict, demo: bool = False) -> None:
