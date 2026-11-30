@@ -13,6 +13,8 @@ datos:
     - {origen: "66001", destino: "63001"}   # Pereira -> Armenia
   incluir_regreso: true          # agrega el sentido contrario como otra serie
   imputacion: estacional         # estacional | cero | ninguna
+  min_frac_registros: 0.1        # días con muy pocos registros se tratan como faltantes
+  max_hueco_imputable: 7         # huecos más largos (p. ej. todo 2024) quedan en NaN y se excluyen
   z_anomalo: 4.0                 # umbral del z robusto para marcar días anómalos
   max_pasajeros_por_despacho: 60 # marca sobreocupación; ajustar con la capacidad citada
   fecha_inicio: null

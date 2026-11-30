@@ -8,6 +8,7 @@ El conjunto completo tiene ~49 millones de filas; aquí solo se descargan las ru
 Uso (desde la raíz del repo):
     python -m modulo_1_demanda.src.datos --top 30          # ranking de rutas por pasajeros
     python -m modulo_1_demanda.src.datos --descargar       # baja rutas del config y arma las series
+    python -m modulo_1_demanda.src.datos --reconstruir     # rehace las series sin internet
 
 Decisiones (documentarlas en el reporte):
 - Solo registros con tipo_despacho = ORIGEN. Los de TRANSITO son pasajeros que suben en terminales
@@ -105,10 +106,23 @@ def marcar_anomalos_registro(df: pd.DataFrame, max_pas_por_despacho: float = 60)
     return df
 
 
-def construir_series(df: pd.DataFrame, imputacion: str = "estacional", z_umbral: float = 4.0) -> pd.DataFrame:
+def _largo_hueco(faltante: pd.Series) -> pd.Series:
+    """Para cada día, longitud del bloque consecutivo de días faltantes al que pertenece (0 si no falta)."""
+    bloque = (faltante != faltante.shift()).cumsum()
+    largo = faltante.groupby(bloque).transform("size")
+    return largo.where(faltante, 0)
+
+
+def construir_series(df: pd.DataFrame, imputacion: str = "estacional", z_umbral: float = 4.0,
+                     max_hueco_imputable: int = 7, min_frac_registros: float = 0.1) -> pd.DataFrame:
     """Agrega a (ruta, fecha), completa el calendario diario y marca días anómalos.
 
     imputacion: 'estacional' (mismo día de la semana anterior), 'cero' o 'ninguna'.
+    Solo se imputan huecos de hasta `max_hueco_imputable` días; los más largos (p. ej. 2024, que
+    casi no tiene registros en la fuente) quedan en NaN con `hueco_largo = True` y no se usan
+    para entrenar ni evaluar.
+    Días con cobertura incompleta (menos de `min_frac_registros` veces la mediana de registros
+    diarios de la ruta, p. ej. los pocos registros sueltos de 2024) se tratan como faltantes.
     Días anómalos: |z robusto| > z_umbral sobre el residuo frente a la mediana móvil semanal.
     """
     g = (df.groupby(["ruta", "origen", "destino", "fecha"], as_index=False)
@@ -124,18 +138,24 @@ def construir_series(df: pd.DataFrame, imputacion: str = "estacional", z_umbral:
         s = s.reindex(idx)
         s.index.name = "fecha"
         s[["ruta", "origen", "destino"]] = s[["ruta", "origen", "destino"]].ffill().bfill()
-        s["dia_sin_registro"] = s["n_registros"].isna()
+        s["cobertura_incompleta"] = s["n_registros"] < min_frac_registros * s["n_registros"].median()
+        s.loc[s["cobertura_incompleta"], ["pasajeros", "despachos"]] = np.nan
+        s["dia_sin_registro"] = s["n_registros"].isna() | s["cobertura_incompleta"]
         s[["n_registros", "n_despachos_vacios", "n_sobreocupacion"]] = (
             s[["n_registros", "n_despachos_vacios", "n_sobreocupacion"]].fillna(0).astype(int))
 
         s["pasajeros_obs"] = s["pasajeros"]
-        if imputacion == "cero":
-            s["pasajeros"] = s["pasajeros"].fillna(0)
-            s["despachos"] = s["despachos"].fillna(0)
-        elif imputacion == "estacional":
-            for _ in range(8):  # rellena huecos de hasta 8 semanas con el mismo día de la semana anterior
-                s["pasajeros"] = s["pasajeros"].fillna(s["pasajeros"].shift(7))
-                s["despachos"] = s["despachos"].fillna(s["despachos"].shift(7))
+        s["largo_hueco"] = _largo_hueco(s["dia_sin_registro"])
+        s["hueco_largo"] = s["largo_hueco"] > max_hueco_imputable
+        imputable = s["dia_sin_registro"] & ~s["hueco_largo"]
+        for col in ("pasajeros", "despachos"):
+            if imputacion == "cero":
+                s.loc[imputable, col] = 0
+            elif imputacion == "estacional":
+                relleno = s[col].copy()
+                for _ in range(2):  # mismo día de la semana anterior (o la de hace dos semanas)
+                    relleno = relleno.fillna(relleno.shift(7))
+                s.loc[imputable, col] = relleno[imputable]
 
         med = s["pasajeros"].rolling(7, center=True, min_periods=4).median()
         resid = s["pasajeros"] - med
@@ -156,6 +176,7 @@ def resumen(crudos: pd.DataFrame, series: pd.DataFrame) -> pd.DataFrame:
                                     sobreocupacion=("sobreocupacion", "sum"))
     r2 = series.groupby("ruta").agg(desde=("fecha", "min"), hasta=("fecha", "max"), dias=("fecha", "size"),
                                     dias_sin_registro=("dia_sin_registro", "sum"),
+                                    dias_hueco_largo=("hueco_largo", "sum"),
                                     dias_anomalos=("dia_anomalo", "sum"),
                                     pasajeros_dia_media=("pasajeros_obs", "mean"))
     return r1.join(r2)
@@ -180,14 +201,18 @@ def main(argv=None):
     p.add_argument("--config", type=Path, default=RAIZ / "modulo_1_demanda" / "config.yaml")
     p.add_argument("--top", type=int, default=0, help="Muestra el ranking de las N rutas con más pasajeros")
     p.add_argument("--descargar", action="store_true", help="Descarga las rutas del config")
+    p.add_argument("--reconstruir", action="store_true",
+                   help="Rehace las series desde data/processed/registros_rutas.parquet, sin internet")
     a = p.parse_args(argv)
     cfg = cargar_config(a.config)
     dcfg = cfg["datos"]
+    proc = RAIZ / dcfg["archivo_procesado"]
+    registros_path = proc.with_name("registros_rutas.parquet")
 
     if a.top:
         t = top_rutas(a.top)
         print(t.to_string(index=False))
-        destino = RAIZ / "modulo_1_demanda" / "data" / "processed" / "top_rutas.csv"
+        destino = proc.with_name("top_rutas.csv")
         t.to_csv(destino, index=False)
         print(f"\nGuardado en {destino}")
 
@@ -197,13 +222,16 @@ def main(argv=None):
         partes = [descargar_ruta(o, d) for o, d in _rutas_config(cfg)]
         crudos = pd.concat([x for x in partes if not x.empty], ignore_index=True)
         crudos.to_csv(crudo_path, index=False)
-
         crudos = marcar_anomalos_registro(normalizar(crudos), dcfg.get("max_pasajeros_por_despacho", 60))
-        series = construir_series(crudos, dcfg.get("imputacion", "estacional"), dcfg.get("z_anomalo", 4.0))
-        proc = RAIZ / dcfg["archivo_procesado"]
         proc.parent.mkdir(parents=True, exist_ok=True)
+        crudos.to_parquet(registros_path, index=False)
+
+    if a.descargar or a.reconstruir:
+        crudos = pd.read_parquet(registros_path)
+        series = construir_series(crudos, dcfg.get("imputacion", "estacional"), dcfg.get("z_anomalo", 4.0),
+                                  dcfg.get("max_hueco_imputable", 7),
+                                  dcfg.get("min_frac_registros", 0.1))
         series.to_parquet(proc, index=False)
-        crudos.to_parquet(proc.with_name("registros_rutas.parquet"), index=False)
         res = resumen(crudos, series)
         res.to_csv(proc.with_name("resumen_rutas.csv"))
         print(res.to_string())
