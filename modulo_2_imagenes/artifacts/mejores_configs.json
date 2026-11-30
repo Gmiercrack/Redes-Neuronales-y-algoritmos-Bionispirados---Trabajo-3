@@ -1,0 +1,38 @@
+{
+  "cnn_propia": {
+    "familia": "cnn_propia",
+    "config": 3,
+    "canales_base": 32.0,
+    "bloques": 4.0,
+    "dropout": 0.2,
+    "lr": 0.003,
+    "weight_decay": 0.001,
+    "augmentacion": "leve",
+    "val_loss": 1.3952863312290618,
+    "val_f1_macro": 0.4624151863220419,
+    "val_acc": 0.47714808043875684,
+    "mejor_epoca": 6,
+    "segundos": 66.4,
+    "n_parametros_entrenables": 390181,
+    "n_parametros_totales": 390181,
+    "capas_descongeladas": null
+  },
+  "mobilenet_v2": {
+    "familia": "mobilenet_v2",
+    "config": 10,
+    "canales_base": null,
+    "bloques": null,
+    "dropout": 0.2,
+    "lr": 0.001,
+    "weight_decay": 0.0,
+    "augmentacion": "moderada",
+    "val_loss": 0.5343433865354528,
+    "val_f1_macro": 0.8070788000741287,
+    "val_acc": 0.8016453382084096,
+    "mejor_epoca": 2,
+    "segundos": 35.68,
+    "n_parametros_entrenables": 1806021,
+    "n_parametros_totales": 2230277,
+    "capas_descongeladas": 6.0
+  }
+}

@@ -1,0 +1,97 @@
+# Módulo 2 — Clasificación de conducción distractiva.
+# Se puede sobrescribir cualquier parámetro desde run_experiment.py sin editar código:
+#   python run_experiment.py --module 2 --demo
+#   python run_experiment.py --module 2 --umbral 0.65 --epochs 3 --demo
+#   python run_experiment.py --module 2 --set red.lr=0.0005 alerta.umbral=0.40
+
+datos:
+  dir_raw: modulo_2_imagenes/data/raw/extracted
+  archivo_zip_procesado: modulo_2_imagenes/data/processed/imagenes_128.zip
+  archivo_metadata: modulo_2_imagenes/data/processed/metadata_splits.csv
+  img_size: 128
+  jpeg_calidad: 80
+  clases:
+    - safe_driving
+    - turning
+    - texting_phone
+    - talking_phone
+    - other_activities
+  nombres_es:
+    safe_driving: Conducción segura
+    turning: Giro
+    texting_phone: Escribir en teléfono
+    talking_phone: Hablar por teléfono
+    other_activities: Otros comportamientos riesgosos
+
+antifuga:
+  phash_hamming_max: 2
+  dhash_hamming_max: 2
+  emb_cos_min: 0.92
+  splits:
+    train: 0.70
+    val: 0.15
+    test: 0.15
+
+etapa: todo                # todo | preprocess | referencia | busqueda | semillas | resumen | figuras
+
+referencia:
+  backbone: mobilenet_v2
+  c_grid: [0.01, 0.1, 1.0, 10.0]
+
+red:                       # configuración base / usada en --demo (la final sale de la búsqueda)
+  tipo: cnn_propia         # cnn_propia | mobilenet_v2
+  canales_base: 32
+  bloques: 3
+  dropout: 0.3
+  weight_decay: 0.0001
+  optimizador: adamw
+  lr: 0.001
+  epocas: 20
+  batch_size: 128
+  paciencia: 5
+  augmentacion: moderada   # leve | moderada | fuerte
+  capas_descongeladas: 3   # para mobilenet_v2 (últimos bloques invertidos)
+
+busqueda:
+  metodo: aleatoria        # búsqueda aleatoria (Bergstra y Bengio, 2012)
+  semilla: 0
+  n_configuraciones: 12    # presupuesto explícito por familia
+  familias: [cnn_propia, mobilenet_v2]
+  espacio_cnn:
+    canales_base: [16, 32, 48]
+    bloques: [3, 4]
+    dropout: [0.2, 0.3, 0.5]
+    lr: [0.0003, 0.001, 0.003]
+    weight_decay: [0.0, 0.0001, 0.001]
+    augmentacion: [leve, moderada]
+  espacio_transfer:
+    capas_descongeladas: [2, 4, 6]
+    dropout: [0.2, 0.3, 0.5]
+    lr: [0.0001, 0.0003, 0.001]
+    weight_decay: [0.0, 0.0001, 0.001]
+    augmentacion: [leve, moderada]
+
+semillas:
+  base: 42
+  n_semillas: 30
+  # 30 semillas generadas aleatoriamente (secrets.SystemRandom) y fijadas aquí para reproducibilidad exacta
+  lista: [41666, 46901, 79641, 106247, 139991, 268296, 281085, 289681, 331732, 348194,
+          387384, 412930, 419473, 441748, 446888, 455281, 569922, 579915, 581919, 636322,
+          653391, 766509, 770577, 792722, 819530, 893372, 894056, 902598, 919849, 920614]
+
+# --- Política de alertas (Pregunta de negocio 1) -----------------------------
+alerta:
+  clases_sin_alerta: [safe_driving, turning]
+  clases_con_alerta: [texting_phone, talking_phone, other_activities]
+  umbral: 0.50
+  umbrales_barrido: [0.10, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90]
+  # Costo relativo de dejar pasar una distracción frente a una falsa alarma (k = C_FN / C_FP)
+  costo_relativo_fn: [1, 2, 5, 10, 20]
+
+artefactos:
+  dir: modulo_2_imagenes/artifacts
+
+demo:
+  epocas: 3
+  max_por_clase_train: 250
+  max_por_clase_eval: 100

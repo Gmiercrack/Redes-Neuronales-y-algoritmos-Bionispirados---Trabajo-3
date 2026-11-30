@@ -1,0 +1,18 @@
+{
+  "concentracion_central_media_aciertos": 0.7419,
+  "concentracion_central_media_errores": 0.8136,
+  "detalle_aciertos_centro": [
+    0.7445,
+    0.731,
+    0.7461,
+    0.8158,
+    0.672
+  ],
+  "detalle_errores_centro": [
+    0.8233,
+    0.8293,
+    0.7378,
+    0.7612,
+    0.9166
+  ]
+}

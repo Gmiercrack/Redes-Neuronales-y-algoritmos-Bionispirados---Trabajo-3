@@ -10,6 +10,11 @@ import argparse
 import importlib
 from pathlib import Path
 
+try:
+    import torch  # noqa: F401  # En Windows evita WinError 1114 si numpy se importa antes que torch+CUDA
+except ImportError:
+    pass
+
 from common.utils import aplicar_set, cargar_config
 
 MODULOS = {1: "modulo_1_demanda", 2: "modulo_2_imagenes", 3: "modulo_3_recomendacion"}

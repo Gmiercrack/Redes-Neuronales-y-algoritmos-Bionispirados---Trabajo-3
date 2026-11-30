@@ -1,0 +1,103 @@
+{
+  "modelo": "Regresión logística multinomial (MobileNetV2 congelada)",
+  "backbone": "mobilenet_v2",
+  "dim_caracteristicas": 1280,
+  "n_parametros_entrenables": 6405,
+  "configs_probadas": 4,
+  "mejor_C": 0.01,
+  "busqueda_C": [
+    {
+      "C": 0.01,
+      "val_accuracy": 0.4990859232175503,
+      "val_f1_macro": 0.5126229365393652
+    },
+    {
+      "C": 0.1,
+      "val_accuracy": 0.4936014625228519,
+      "val_f1_macro": 0.5057246922854095
+    },
+    {
+      "C": 1.0,
+      "val_accuracy": 0.48720292504570384,
+      "val_f1_macro": 0.4989253842274769
+    },
+    {
+      "C": 10.0,
+      "val_accuracy": 0.4945155393053016,
+      "val_f1_macro": 0.5063905445462231
+    }
+  ],
+  "val_f1_macro": 0.51262,
+  "test_accuracy": 0.4837,
+  "test_f1_macro": 0.4826,
+  "por_clase_test": {
+    "safe_driving": {
+      "precision": 0.5829,
+      "recall": 0.4749,
+      "f1-score": 0.5234,
+      "support": 259.0
+    },
+    "turning": {
+      "precision": 0.8492,
+      "recall": 0.7562,
+      "f1-score": 0.8,
+      "support": 201.0
+    },
+    "texting_phone": {
+      "precision": 0.6914,
+      "recall": 0.4148,
+      "f1-score": 0.5185,
+      "support": 270.0
+    },
+    "talking_phone": {
+      "precision": 0.5778,
+      "recall": 0.1145,
+      "f1-score": 0.1912,
+      "support": 227.0
+    },
+    "other_activities": {
+      "precision": 0.2528,
+      "recall": 0.764,
+      "f1-score": 0.3799,
+      "support": 178.0
+    }
+  },
+  "matriz_confusion_test": [
+    [
+      123,
+      8,
+      16,
+      12,
+      100
+    ],
+    [
+      6,
+      152,
+      0,
+      2,
+      41
+    ],
+    [
+      24,
+      7,
+      112,
+      3,
+      124
+    ],
+    [
+      39,
+      4,
+      21,
+      26,
+      137
+    ],
+    [
+      19,
+      8,
+      13,
+      2,
+      136
+    ]
+  ],
+  "segundos": 15.11
+}

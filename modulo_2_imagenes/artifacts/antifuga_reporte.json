@@ -1,0 +1,145 @@
+{
+  "n_imagenes_validas_dedup": 7276,
+  "n_corruptas_descartadas": 10,
+  "n_duplicados_md5_removidos": 0,
+  "n_conflictos_clase_md5_descartados": 0,
+  "umbrales": {
+    "phash_hamming_max": 2,
+    "dhash_hamming_max": 2,
+    "emb_cos_min": 0.92,
+    "splits": {
+      "train": 0.7,
+      "val": 0.15,
+      "test": 0.15
+    }
+  },
+  "pares_similares": {
+    "phash": 17678,
+    "dhash": 14448,
+    "coseno": 36544
+  },
+  "n_clusters": 1095,
+  "n_clusters_multimagen": 295,
+  "top_10_clusters_tamano": [
+    437,
+    416,
+    312,
+    291,
+    228,
+    201,
+    187,
+    175,
+    172,
+    169
+  ],
+  "distribucion_splits": {
+    "train": {
+      "safe_driving": 1165,
+      "turning": 937,
+      "texting_phone": 1058,
+      "talking_phone": 1059,
+      "other_activities": 828
+    },
+    "val": {
+      "safe_driving": 255,
+      "turning": 201,
+      "texting_phone": 233,
+      "talking_phone": 227,
+      "other_activities": 178
+    },
+    "test": {
+      "safe_driving": 259,
+      "turning": 201,
+      "texting_phone": 270,
+      "talking_phone": 227,
+      "other_activities": 178
+    }
+  },
+  "distribucion_fuente_visual": {
+    "640x480_jpg": {
+      "safe_driving": 1531,
+      "turning": 1187,
+      "texting_phone": 1505,
+      "talking_phone": 1434,
+      "other_activities": 972
+    },
+    "celular_alta_res": {
+      "safe_driving": 105,
+      "turning": 90,
+      "texting_phone": 42,
+      "talking_phone": 55,
+      "other_activities": 144
+    },
+    "otra_resolucion": {
+      "safe_driving": 19,
+      "turning": 1,
+      "texting_phone": 0,
+      "talking_phone": 0,
+      "other_activities": 8
+    },
+    "png_timestamp_rgba": {
+      "safe_driving": 24,
+      "turning": 61,
+      "texting_phone": 14,
+      "talking_phone": 24,
+      "other_activities": 60
+    }
+  },
+  "brillo_por_clase": {
+    "safe_driving": {
+      "mean": 93.57,
+      "std": 12.96
+    },
+    "turning": {
+      "mean": 95.07,
+      "std": 13.58
+    },
+    "texting_phone": {
+      "mean": 91.75,
+      "std": 11.49
+    },
+    "talking_phone": {
+      "mean": 93.09,
+      "std": 11.71
+    },
+    "other_activities": {
+      "mean": 98.85,
+      "std": 16.25
+    }
+  },
+  "verificacion_antifuga": {
+    "train_vs_val": {
+      "fugas_md5": 0,
+      "fugas_phash": 0,
+      "min_hamming_phash": 4,
+      "fugas_dhash": 0,
+      "min_hamming_dhash": 3,
+      "fugas_coseno": 0,
+      "max_similitud_coseno": 0.91975
+    },
+    "train_vs_test": {
+      "fugas_md5": 0,
+      "fugas_phash": 0,
+      "min_hamming_phash": 4,
+      "fugas_dhash": 0,
+      "min_hamming_dhash": 3,
+      "fugas_coseno": 0,
+      "max_similitud_coseno": 0.91984
+    },
+    "val_vs_test": {
+      "fugas_md5": 0,
+      "fugas_phash": 0,
+      "min_hamming_phash": 4,
+      "fugas_dhash": 0,
+      "min_hamming_dhash": 4,
+      "fugas_coseno": 0,
+      "max_similitud_coseno": 0.91926
+    }
+  },
+  "zip_procesado_mb": 32.3,
+  "figuras": [
+    "fig_m2_01_distribucion_clases.png",
+    "fig_m2_02_ejemplos_clases.png"
+  ],
+  "segundos": 321.8
+}
