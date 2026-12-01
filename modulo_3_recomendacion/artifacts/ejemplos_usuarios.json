@@ -9,22 +9,20 @@
     ],
     "ultima_visita_prueba": "Taj Mahal (ID 176)",
     "top_recomendados": [
-      "Jaipur City (ID 978)",
-      "Leh Ladakh (ID 405)",
-      "Jaipur City (ID 878)",
-      "Jaipur City (ID 898)",
-      "Leh Ladakh (ID 335)",
-      "Leh Ladakh (ID 500)",
-      "Jaipur City (ID 333)",
-      "Taj Mahal (ID 916)",
-      "Goa Beaches (ID 502)",
-      "Jaipur City (ID 433)"
+      "Taj Mahal (ID 41)",
+      "Goa Beaches (ID 472)",
+      "Goa Beaches (ID 572)",
+      "Taj Mahal (ID 766)",
+      "Taj Mahal (ID 241)",
+      "Goa Beaches (ID 517)",
+      "Goa Beaches (ID 297)",
+      "Goa Beaches (ID 422)",
+      "Goa Beaches (ID 352)",
+      "Goa Beaches (ID 597)"
     ],
     "tipos_recomendados": {
-      "City": 5,
-      "Adventure": 3,
-      "Historical": 1,
-      "Beach": 1
+      "Beach": 7,
+      "Historical": 3
     },
     "acierto": false
   },
@@ -37,22 +35,19 @@
     ],
     "ultima_visita_prueba": "Goa Beaches (ID 467)",
     "top_recomendados": [
-      "Taj Mahal (ID 611)",
-      "Leh Ladakh (ID 650)",
-      "Leh Ladakh (ID 925)",
-      "Jaipur City (ID 878)",
-      "Jaipur City (ID 288)",
-      "Leh Ladakh (ID 305)",
-      "Goa Beaches (ID 662)",
-      "Leh Ladakh (ID 165)",
-      "Jaipur City (ID 128)",
-      "Leh Ladakh (ID 160)"
+      "Goa Beaches (ID 52)",
+      "Goa Beaches (ID 167)",
+      "Goa Beaches (ID 972)",
+      "Goa Beaches (ID 912)",
+      "Goa Beaches (ID 592)",
+      "Goa Beaches (ID 347)",
+      "Goa Beaches (ID 637)",
+      "Goa Beaches (ID 122)",
+      "Goa Beaches (ID 207)",
+      "Goa Beaches (ID 707)"
     ],
     "tipos_recomendados": {
-      "Adventure": 5,
-      "City": 3,
-      "Historical": 1,
-      "Beach": 1
+      "Beach": 10
     },
     "acierto": false
   },
@@ -66,20 +61,20 @@
     ],
     "ultima_visita_prueba": "Goa Beaches (ID 437)",
     "top_recomendados": [
-      "Leh Ladakh (ID 880)",
-      "Leh Ladakh (ID 115)",
-      "Leh Ladakh (ID 90)",
-      "Leh Ladakh (ID 495)",
-      "Taj Mahal (ID 466)",
-      "Leh Ladakh (ID 195)",
-      "Leh Ladakh (ID 235)",
-      "Leh Ladakh (ID 5)",
-      "Leh Ladakh (ID 810)",
-      "Leh Ladakh (ID 660)"
+      "Goa Beaches (ID 507)",
+      "Goa Beaches (ID 917)",
+      "Goa Beaches (ID 372)",
+      "Goa Beaches (ID 977)",
+      "Leh Ladakh (ID 20)",
+      "Goa Beaches (ID 442)",
+      "Goa Beaches (ID 322)",
+      "Goa Beaches (ID 952)",
+      "Goa Beaches (ID 712)",
+      "Goa Beaches (ID 567)"
     ],
     "tipos_recomendados": {
-      "Adventure": 9,
-      "Historical": 1
+      "Beach": 9,
+      "Adventure": 1
     },
     "acierto": false
   },
@@ -92,20 +87,20 @@
     ],
     "ultima_visita_prueba": "Kerala Backwaters (ID 204)",
     "top_recomendados": [
-      "Taj Mahal (ID 306)",
-      "Taj Mahal (ID 971)",
+      "Leh Ladakh (ID 5)",
+      "Taj Mahal (ID 176)",
+      "Taj Mahal (ID 486)",
+      "Leh Ladakh (ID 140)",
+      "Leh Ladakh (ID 415)",
+      "Taj Mahal (ID 661)",
+      "Taj Mahal (ID 216)",
       "Taj Mahal (ID 366)",
-      "Taj Mahal (ID 166)",
-      "Kerala Backwaters (ID 759)",
-      "Kerala Backwaters (ID 569)",
-      "Taj Mahal (ID 921)",
-      "Kerala Backwaters (ID 969)",
-      "Kerala Backwaters (ID 584)",
-      "Kerala Backwaters (ID 369)"
+      "Leh Ladakh (ID 535)",
+      "Leh Ladakh (ID 605)"
     ],
     "tipos_recomendados": {
-      "Historical": 5,
-      "Nature": 5
+      "Adventure": 5,
+      "Historical": 5
     },
     "acierto": false
   },
@@ -120,21 +115,21 @@
     ],
     "ultima_visita_prueba": "Taj Mahal (ID 701)",
     "top_recomendados": [
-      "Leh Ladakh (ID 525)",
-      "Goa Beaches (ID 757)",
-      "Goa Beaches (ID 732)",
-      "Leh Ladakh (ID 970)",
-      "Goa Beaches (ID 297)",
-      "Goa Beaches (ID 867)",
-      "Taj Mahal (ID 801)",
-      "Kerala Backwaters (ID 94)",
-      "Leh Ladakh (ID 625)",
-      "Goa Beaches (ID 52)"
+      "Taj Mahal (ID 241)",
+      "Taj Mahal (ID 766)",
+      "Jaipur City (ID 113)",
+      "Goa Beaches (ID 517)",
+      "Taj Mahal (ID 806)",
+      "Taj Mahal (ID 456)",
+      "Kerala Backwaters (ID 819)",
+      "Goa Beaches (ID 497)",
+      "Taj Mahal (ID 301)",
+      "Taj Mahal (ID 346)"
     ],
     "tipos_recomendados": {
-      "Beach": 5,
-      "Adventure": 3,
-      "Historical": 1,
+      "Historical": 6,
+      "Beach": 2,
+      "City": 1,
       "Nature": 1
     },
     "acierto": false

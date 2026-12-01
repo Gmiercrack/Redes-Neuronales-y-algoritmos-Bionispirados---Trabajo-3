@@ -44,7 +44,8 @@ def fig_metricas_k(ctx, d):
     axs[1].plot(K, K / (ctx.n_i - 2), "k:", label="esperado al azar ≈ K/|catálogo|")
     axs[0].legend(fontsize=8)
     axs[1].legend(fontsize=8)
-    fig.suptitle(f"Métricas de ranking en prueba ({len(ctx.te_u)} usuarios, 1 destino relevante cada uno)", fontsize=11)
+    fig.suptitle(f"Métricas de ranking en prueba ({len(ctx.te_u)} usuarios, 1 relevante cada uno). "
+                 "Aleatorio, MF-BPR y Dos torres: media de 30 semillas", fontsize=11)
     fig.tight_layout()
     return guardar_figura(fig, d / "figures", "fig_m3_02_metricas_vs_k")
 

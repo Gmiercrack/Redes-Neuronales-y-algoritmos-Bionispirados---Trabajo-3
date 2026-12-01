@@ -55,6 +55,13 @@ class Contexto:
         return ev.metricas(scores, u, i, self.excl_test, K or self.K, self.n_i)
 
 
+def _por_k(ctx, scores, modelo, semilla):
+    filas = []
+    for K in ctx.cfg["evaluacion"]["ks"]:
+        filas.append({"modelo": modelo, "semilla": semilla, "K": K, **ctx.prueba(scores, K)[0]})
+    return filas
+
+
 def _mf(ctx, semilla, cfg_mf=None):
     c = cfg_mf or ctx.cfg["mf"]
     m = modelos.MF(ctx.n_u, ctx.n_i, c["embedding_dim"])
@@ -93,7 +100,7 @@ def etapa_descriptivo(ctx):
 def etapa_referencia(ctx):
     n = ctx.cfg["semillas"]["n_semillas"]
     base = ctx.cfg["semillas"]["base"]
-    filas, guardar = [], {}
+    filas, guardar, por_k = [], {}, []
     pop = modelos.puntaje_popularidad(ctx.ent_u, ctx.ent_i, ctx.n_u, ctx.n_i, ctx.popularity)
     cont = modelos.puntaje_contenido(ctx.Xu, ctx.Xd, ctx.popularity)
     for nombre, s in (("Popularidad", pop), ("Contenido (preferencias)", cont)):
@@ -101,9 +108,12 @@ def etapa_referencia(ctx):
         guardar[nombre] = s
     mejor_mf, t0 = (-1, None), time.time()
     for k in range(n):
-        filas.append({"modelo": "Aleatorio", "semilla": base + k, **ctx.prueba(modelos.puntaje_aleatorio(ctx.n_u, ctx.n_i, base + k))[0]})
+        s_al = modelos.puntaje_aleatorio(ctx.n_u, ctx.n_i, base + k)
+        filas.append({"modelo": "Aleatorio", "semilla": base + k, **ctx.prueba(s_al)[0]})
+        por_k += _por_k(ctx, s_al, "Aleatorio", base + k)
         m, h = _mf(ctx, base + k)
         s = _scores(m)
+        por_k += _por_k(ctx, s, "MF-BPR", base + k)
         filas.append({"modelo": "MF-BPR", "semilla": base + k, "val_ndcg": h["mejor_val_ndcg"], **ctx.prueba(s)[0]})
         if h["mejor_val_ndcg"] > mejor_mf[0]:
             mejor_mf = (h["mejor_val_ndcg"], m)
@@ -112,6 +122,7 @@ def etapa_referencia(ctx):
     guardar["Aleatorio"] = modelos.puntaje_aleatorio(ctx.n_u, ctx.n_i, base)
     df = pd.DataFrame(filas)
     df.to_csv(ctx.dir / "referencia_semillas.csv", index=False)
+    pd.DataFrame(por_k).to_csv(ctx.dir / "por_k_semillas_referencia.csv", index=False)
     np.savez_compressed(ctx.dir / "scores_referencia.npz", **{k.split()[0]: v.astype(np.float32) for k, v in guardar.items()})
     meta = {"mf_minutos_30_semillas": (time.time() - t0) / 60,
             "mf_parametros": modelos.n_parametros(mejor_mf[1])}
@@ -151,10 +162,11 @@ def _config_final(ctx):
 def etapa_semillas(ctx):
     cr = _config_final(ctx)
     base, n = ctx.cfg["semillas"]["base"], ctx.cfg["semillas"]["n_semillas"]
-    filas, mejor, curvas = [], -1, None
+    filas, mejor, curvas, por_k = [], -1, None, []
     for k in range(n):
         m, h = _dos_torres(ctx, cr, base + k)
         s = _scores(m)
+        por_k += _por_k(ctx, s, "Dos torres", base + k)
         filas.append({"modelo": "Dos torres", "semilla": base + k, "val_ndcg": h["mejor_val_ndcg"],
                       "segundos": h["segundos"], **ctx.prueba(s)[0]})
         print(f"  dos torres semilla {base + k}: NDCG@{ctx.K} prueba {filas[-1]['ndcg']:.4f}", flush=True)
@@ -169,6 +181,7 @@ def etapa_semillas(ctx):
     np.savez_compressed(ctx.dir / "scores_red_contenido.npz", s=_scores(m).astype(np.float32))
     df = pd.DataFrame(filas)
     df.to_csv(ctx.dir / "semillas.csv", index=False)
+    pd.DataFrame(por_k).to_csv(ctx.dir / "por_k_semillas_red.csv", index=False)
     (ctx.dir / "curvas_aprendizaje.json").write_text(json.dumps(curvas, default=float))
     return df
 
@@ -188,6 +201,17 @@ def etapa_resumen(ctx):
             for g, mk in (("pocas", pocas), ("muchas", ~pocas)):
                 filas.append({"modelo": nombre, "K": K, "grupo": g, **ctx.prueba(s, K, mk)[0]})
     df = pd.DataFrame(filas)
+    # Aleatorio, MF-BPR y Dos torres dependen de la semilla: se reporta la MEDIA de 30 semillas en cada K
+    # (no una semilla suelta ni la mejor en validación, que sesgan la comparación).
+    sk = pd.concat([pd.read_csv(ctx.dir / "por_k_semillas_referencia.csv"), pd.read_csv(ctx.dir / "por_k_semillas_red.csv")])
+    media = sk.groupby(["modelo", "K"])[["precision", "recall", "ndcg", "cobertura"]].mean().reset_index()
+    sd = sk.groupby(["modelo", "K"])[["ndcg"]].std().rename(columns={"ndcg": "ndcg_sd"}).reset_index()
+    media = media.merge(sd, on=["modelo", "K"]).assign(grupo="todos", fuente="media de 30 semillas")
+    gini_ = df[df.grupo == "todos"][["modelo", "K", "gini_exposicion"]]
+    media = media.merge(gini_, on=["modelo", "K"], how="left")
+    df = pd.concat([df[~((df.grupo == "todos") & df.modelo.isin(media.modelo.unique()))].assign(fuente="semilla elegida por validación"),
+                    media], ignore_index=True)
+    df.loc[df.modelo.isin(["Popularidad", "Contenido"]), "fuente"] = "determinista"
     df.to_csv(ctx.dir / "metricas_por_k.csv", index=False)
     # Nivel de lugar: los 1000 IDs son copias de 5 lugares. ¿El lugar del primer recomendado es el visitado?
     nombre = ctx.dest.Name.to_numpy()
@@ -217,7 +241,7 @@ def etapa_resumen(ctx):
                     {k: sem[k].tolist() for k in ("precision", "recall", "ndcg", "cobertura")},
                     f"{ctx.cfg['artefactos']['dir']}/models/dos_torres.pt", f"{ctx.cfg['artefactos']['dir']}/figures/")
     t = df[(df.K == ctx.K) & (df.grupo == "todos")].set_index("modelo")
-    print(t[["precision", "recall", "ndcg", "cobertura", "gini_exposicion"]].round(4).to_string())
+    print(t[["precision", "recall", "ndcg", "cobertura", "gini_exposicion", "fuente"]].round(4).to_string())
     print(json.dumps({k: v for k, v in resumen.items() if k.startswith("p_")}, indent=2))
     return df
 

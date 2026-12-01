@@ -15,9 +15,15 @@ def usuarios_nuevos(ctx):
     estrategias = {"Popularidad global": ref["Popularidad"], "Reglas de preferencias": ref["Contenido"],
                    "Dos torres solo contenido": cont_red, "Aleatorio": ref["Aleatorio"]}
     filas = []
+    base = ctx.cfg["semillas"]["base"]
     for n, s in estrategias.items():
         for K in ctx.cfg["evaluacion"]["ks"]:
-            met = ev.metricas(s, ctx.te_u, ctx.te_i, {}, K, ctx.n_i)[0]
+            if n == "Aleatorio":  # media de 30 semillas, no una sola
+                ms = [ev.metricas(modelos.puntaje_aleatorio(ctx.n_u, ctx.n_i, base + k), ctx.te_u, ctx.te_i, {}, K, ctx.n_i)[0]
+                      for k in range(ctx.cfg["semillas"]["n_semillas"])]
+                met = pd.DataFrame(ms).mean().to_dict()
+            else:
+                met = ev.metricas(s, ctx.te_u, ctx.te_i, {}, K, ctx.n_i)[0]
             filas.append({"estrategia": n, "K": K, **met})
     nombre = ctx.dest.Name.to_numpy()
     lugar = {n: float((nombre[ev.ranking(s, {}, ctx.te_u, 1)[:, 0]] == nombre[ctx.te_i]).mean()) for n, s in estrategias.items()}
