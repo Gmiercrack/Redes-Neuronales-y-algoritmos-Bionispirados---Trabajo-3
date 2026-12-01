@@ -1,0 +1,32 @@
+{
+  "module": "modulo_2_imagenes",
+  "model_name": "mobilenet_v2_antifuga",
+  "trainable_params": 1806021,
+  "search_budget": {
+    "configs_tested": 12,
+    "total_compute_min": 9.419
+  },
+  "seeds_evaluated": 30,
+  "metrics": {
+    "accuracy": {
+      "mean": 0.7336857562408222,
+      "std": 0.05892119629181227,
+      "min": 0.6008810572687224,
+      "max": 0.8105726872246696
+    },
+    "f1_macro": {
+      "mean": 0.7397207064486209,
+      "std": 0.056594653922720894,
+      "min": 0.618768858549189,
+      "max": 0.8065759525008666
+    },
+    "val_f1_macro": {
+      "mean": 0.8088703235384814,
+      "std": 0.04528447262570235,
+      "min": 0.6988325969973271,
+      "max": 0.8688227751571821
+    }
+  },
+  "best_checkpoint": "modulo_2_imagenes/artifacts/models/mobilenet_v2.pt",
+  "figures_dir": "modulo_2_imagenes/artifacts/figures/"
+}

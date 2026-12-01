@@ -1,0 +1,86 @@
+{
+  "total_imagenes": 7286,
+  "carpetas": {
+    "Multi-Class Driver Behavior Image Dataset\\other_activities": 1190,
+    "Multi-Class Driver Behavior Image Dataset\\safe_driving": 1679,
+    "Multi-Class Driver Behavior Image Dataset\\talking_phone": 1513,
+    "Multi-Class Driver Behavior Image Dataset\\texting_phone": 1561,
+    "Multi-Class Driver Behavior Image Dataset\\turning": 1343
+  },
+  "ejemplos_nombre_archivo": {
+    "Multi-Class Driver Behavior Image Dataset\\other_activities": "2019-04-2416-05-13.png",
+    "Multi-Class Driver Behavior Image Dataset\\safe_driving": "2019-04-2416-18-07.png",
+    "Multi-Class Driver Behavior Image Dataset\\talking_phone": "2019-04-2416-10-08.png",
+    "Multi-Class Driver Behavior Image Dataset\\texting_phone": "2019-04-2416-09-25.png",
+    "Multi-Class Driver Behavior Image Dataset\\turning": "2019-04-2416-01-33.png"
+  },
+  "extensiones": {
+    ".jpg": 7086,
+    ".png": 200
+  },
+  "modos_color": {
+    "RGB": 7076,
+    "RGBA": 200
+  },
+  "top_15_resoluciones": {
+    "640x480": 6629,
+    "683x384": 183,
+    "3072x4096": 182,
+    "2460x3280": 135,
+    "4096x3072": 80,
+    "4032x3024": 32,
+    "720x1280": 8,
+    "3280x2460": 1,
+    "2565x3707": 1,
+    "3120x4160": 1,
+    "1200x1200": 1,
+    "622x888": 1,
+    "628x916": 1,
+    "624x867": 1,
+    "623x842": 1
+  },
+  "n_resoluciones_distintas": 34,
+  "n_corruptas": 10,
+  "corruptas": [
+    {
+      "ruta": "Multi-Class Driver Behavior Image Dataset\\other_activities\\img_13318.jpg",
+      "error": "cannot identify image file 'D:\\\\Disco de almacenamiento\\\\Semestre 2026-2\\\\Redes_Neuronales_Bioinspirados\\\\Trabajo_3\\\\Redes-Neuronales-y-algoritmos-Bionispirados---Trabajo-3\\\\modulo_2_imagenes\\\\data\\\\raw\\\\extracted\\\\Multi-Class Driver Behavior Image Dataset\\\\other_activities\\\\img_13318.jpg'"
+    },
+    {
+      "ruta": "Multi-Class Driver Behavior Image Dataset\\other_activities\\img_13396.jpg",
+      "error": "cannot identify image file 'D:\\\\Disco de almacenamiento\\\\Semestre 2026-2\\\\Redes_Neuronales_Bioinspirados\\\\Trabajo_3\\\\Redes-Neuronales-y-algoritmos-Bionispirados---Trabajo-3\\\\modulo_2_imagenes\\\\data\\\\raw\\\\extracted\\\\Multi-Class Driver Behavior Image Dataset\\\\other_activities\\\\img_13396.jpg'"
+    },
+    {
+      "ruta": "Multi-Class Driver Behavior Image Dataset\\other_activities\\img_13541.jpg",
+      "error": "cannot identify image file 'D:\\\\Disco de almacenamiento\\\\Semestre 2026-2\\\\Redes_Neuronales_Bioinspirados\\\\Trabajo_3\\\\Redes-Neuronales-y-algoritmos-Bionispirados---Trabajo-3\\\\modulo_2_imagenes\\\\data\\\\raw\\\\extracted\\\\Multi-Class Driver Behavior Image Dataset\\\\other_activities\\\\img_13541.jpg'"
+    },
+    {
+      "ruta": "Multi-Class Driver Behavior Image Dataset\\other_activities\\img_13625.jpg",
+      "error": "cannot identify image file 'D:\\\\Disco de almacenamiento\\\\Semestre 2026-2\\\\Redes_Neuronales_Bioinspirados\\\\Trabajo_3\\\\Redes-Neuronales-y-algoritmos-Bionispirados---Trabajo-3\\\\modulo_2_imagenes\\\\data\\\\raw\\\\extracted\\\\Multi-Class Driver Behavior Image Dataset\\\\other_activities\\\\img_13625.jpg'"
+    },
+    {
+      "ruta": "Multi-Class Driver Behavior Image Dataset\\other_activities\\img_20398.jpg",
+      "error": "cannot identify image file 'D:\\\\Disco de almacenamiento\\\\Semestre 2026-2\\\\Redes_Neuronales_Bioinspirados\\\\Trabajo_3\\\\Redes-Neuronales-y-algoritmos-Bionispirados---Trabajo-3\\\\modulo_2_imagenes\\\\data\\\\raw\\\\extracted\\\\Multi-Class Driver Behavior Image Dataset\\\\other_activities\\\\img_20398.jpg'"
+    },
+    {
+      "ruta": "Multi-Class Driver Behavior Image Dataset\\other_activities\\img_22266.jpg",
+      "error": "cannot identify image file 'D:\\\\Disco de almacenamiento\\\\Semestre 2026-2\\\\Redes_Neuronales_Bioinspirados\\\\Trabajo_3\\\\Redes-Neuronales-y-algoritmos-Bionispirados---Trabajo-3\\\\modulo_2_imagenes\\\\data\\\\raw\\\\extracted\\\\Multi-Class Driver Behavior Image Dataset\\\\other_activities\\\\img_22266.jpg'"
+    },
+    {
+      "ruta": "Multi-Class Driver Behavior Image Dataset\\turning\\img_101434.jpg",
+      "error": "cannot identify image file 'D:\\\\Disco de almacenamiento\\\\Semestre 2026-2\\\\Redes_Neuronales_Bioinspirados\\\\Trabajo_3\\\\Redes-Neuronales-y-algoritmos-Bionispirados---Trabajo-3\\\\modulo_2_imagenes\\\\data\\\\raw\\\\extracted\\\\Multi-Class Driver Behavior Image Dataset\\\\turning\\\\img_101434.jpg'"
+    },
+    {
+      "ruta": "Multi-Class Driver Behavior Image Dataset\\turning\\img_62337.jpg",
+      "error": "cannot identify image file 'D:\\\\Disco de almacenamiento\\\\Semestre 2026-2\\\\Redes_Neuronales_Bioinspirados\\\\Trabajo_3\\\\Redes-Neuronales-y-algoritmos-Bionispirados---Trabajo-3\\\\modulo_2_imagenes\\\\data\\\\raw\\\\extracted\\\\Multi-Class Driver Behavior Image Dataset\\\\turning\\\\img_62337.jpg'"
+    },
+    {
+      "ruta": "Multi-Class Driver Behavior Image Dataset\\turning\\img_67523.jpg",
+      "error": "cannot identify image file 'D:\\\\Disco de almacenamiento\\\\Semestre 2026-2\\\\Redes_Neuronales_Bioinspirados\\\\Trabajo_3\\\\Redes-Neuronales-y-algoritmos-Bionispirados---Trabajo-3\\\\modulo_2_imagenes\\\\data\\\\raw\\\\extracted\\\\Multi-Class Driver Behavior Image Dataset\\\\turning\\\\img_67523.jpg'"
+    },
+    {
+      "ruta": "Multi-Class Driver Behavior Image Dataset\\turning\\img_70552.jpg",
+      "error": "cannot identify image file 'D:\\\\Disco de almacenamiento\\\\Semestre 2026-2\\\\Redes_Neuronales_Bioinspirados\\\\Trabajo_3\\\\Redes-Neuronales-y-algoritmos-Bionispirados---Trabajo-3\\\\modulo_2_imagenes\\\\data\\\\raw\\\\extracted\\\\Multi-Class Driver Behavior Image Dataset\\\\turning\\\\img_70552.jpg'"
+    }
+  ]
+}
