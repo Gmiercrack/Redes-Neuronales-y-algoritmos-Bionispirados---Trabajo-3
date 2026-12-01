@@ -1,0 +1,66 @@
+# Módulo 3 — Recomendación de destinos de viaje.
+#   python run_experiment.py --module 3 --demo
+#   python run_experiment.py --module 3 --k 10 --embedding_dim 32
+#   python run_experiment.py --module 3 --set etapa=figuras
+
+etapa: todo                # todo | descriptivo | busqueda | semillas | figuras | negocio
+
+datos:
+  dir: modulo_3_recomendacion/data/kaggle   # Aman Mehra (2024), Kaggle, versionado en el repo
+  usar_resenas: true       # las reseñas también son interacciones implícitas (solo en entrenamiento)
+
+particion:
+  semilla: 0               # desempate aleatorio entre visitas del mismo usuario en la misma fecha
+  # Por usuario: la visita más reciente va a prueba y la anterior a validación (si quedan >= 1 en
+  # entrenamiento). Usuarios con una sola visita quedan solo en entrenamiento.
+
+evaluacion:
+  k: 10
+  ks: [1, 3, 5, 10, 20]
+  umbral_pocas: 1          # "pocas interacciones" = <= 1 interacción en entrenamiento
+
+red:                       # configuración del --demo (la final sale de la búsqueda)
+  tipo: dos_torres
+  embedding_dim: 16
+  ocultas: 32
+  dropout: 0.1
+  usar_id: true            # embedding de ID de usuario y de destino además del contenido
+  negativos: 4             # negativos muestreados al azar por cada positivo
+  perdida: bce             # bce | bpr
+  lr: 0.003
+  weight_decay: 0.0001
+  epocas: 60
+  batch_size: 128
+  paciencia: 10
+
+mf:                        # factorización de matrices con BPR (referencia clásica)
+  embedding_dim: 16
+  lr: 0.01
+  weight_decay: 0.001
+  epocas: 60
+
+busqueda:
+  semilla: 0
+  n_configuraciones: 12
+  espacio:
+    embedding_dim: [8, 16, 32]
+    ocultas: [16, 32, 64]
+    dropout: [0.0, 0.1, 0.3]
+    negativos: [1, 4, 8]
+    perdida: [bce, bpr]
+    lr: [0.001, 0.003, 0.01]
+    usar_id: [true, false]
+
+semillas:
+  base: 42
+  n_semillas: 30
+
+negocio:
+  tasa_conversion_base: 0.02   # SUPUESTO: probabilidad de compra si el destino recomendado le interesa
+  tamano_grupo_campana: 100    # usuarios a los que se muestra la promoción
+
+artefactos:
+  dir: modulo_3_recomendacion/artifacts
+
+demo:
+  epocas: 15

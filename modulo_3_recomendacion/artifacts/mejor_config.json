@@ -1,0 +1,14 @@
+{
+  "config": 4,
+  "embedding_dim": 32,
+  "ocultas": 64,
+  "dropout": 0.3,
+  "negativos": 1,
+  "perdida": "bce",
+  "lr": 0.01,
+  "usar_id": true,
+  "val_ndcg": 0.02679608746130601,
+  "mejor_epoca": 13,
+  "segundos": 1.0732746124267578,
+  "n_parametros": 73888
+}

@@ -1,0 +1,6 @@
+lugar,tipo,p_interes_grupo,p_interes_base,lift,conversiones_esperadas,conversiones_sin_modelo,perfil_grupo_preferencias
+Kerala Backwaters,Nature,0.26,0.2131782945736434,1.2196363636363636,0.52,0.4263565891472868,"{""Nature, Adventure"": 0.51, ""City, Historical"": 0.34, ""Beaches, Historical"": 0.15}"
+Goa Beaches,Beach,0.22,0.1821705426356589,1.2076595744680851,0.44,0.36434108527131787,"{""City, Historical"": 0.46, ""Nature, Adventure"": 0.28, ""Beaches, Historical"": 0.26}"
+Jaipur City,City,0.19,0.19767441860465115,0.9611764705882353,0.38,0.3953488372093023,"{""City, Historical"": 0.47, ""Beaches, Historical"": 0.33, ""Nature, Adventure"": 0.2}"
+Leh Ladakh,Adventure,0.17,0.17829457364341086,0.9534782608695652,0.34,0.35658914728682173,"{""Nature, Adventure"": 0.4, ""City, Historical"": 0.34, ""Beaches, Historical"": 0.26}"
+Taj Mahal,Historical,0.2,0.22868217054263565,0.8745762711864408,0.4,0.4573643410852713,"{""Nature, Adventure"": 0.42, ""City, Historical"": 0.32, ""Beaches, Historical"": 0.26}"

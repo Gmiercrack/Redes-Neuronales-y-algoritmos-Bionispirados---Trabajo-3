@@ -1,0 +1,142 @@
+[
+  {
+    "UserID": 16,
+    "nombre": "Anika",
+    "preferencias": "Beaches, Historical",
+    "historial_entrenamiento": [
+      "Jaipur City (ID 113)",
+      "Leh Ladakh (ID 970)"
+    ],
+    "ultima_visita_prueba": "Taj Mahal (ID 176)",
+    "top_recomendados": [
+      "Jaipur City (ID 978)",
+      "Leh Ladakh (ID 405)",
+      "Jaipur City (ID 878)",
+      "Jaipur City (ID 898)",
+      "Leh Ladakh (ID 335)",
+      "Leh Ladakh (ID 500)",
+      "Jaipur City (ID 333)",
+      "Taj Mahal (ID 916)",
+      "Goa Beaches (ID 502)",
+      "Jaipur City (ID 433)"
+    ],
+    "tipos_recomendados": {
+      "City": 5,
+      "Adventure": 3,
+      "Historical": 1,
+      "Beach": 1
+    },
+    "acierto": false
+  },
+  {
+    "UserID": 1,
+    "nombre": "Kavya",
+    "preferencias": "Beaches, Historical",
+    "historial_entrenamiento": [
+      "Taj Mahal (ID 941)"
+    ],
+    "ultima_visita_prueba": "Goa Beaches (ID 467)",
+    "top_recomendados": [
+      "Taj Mahal (ID 611)",
+      "Leh Ladakh (ID 650)",
+      "Leh Ladakh (ID 925)",
+      "Jaipur City (ID 878)",
+      "Jaipur City (ID 288)",
+      "Leh Ladakh (ID 305)",
+      "Goa Beaches (ID 662)",
+      "Leh Ladakh (ID 165)",
+      "Jaipur City (ID 128)",
+      "Leh Ladakh (ID 160)"
+    ],
+    "tipos_recomendados": {
+      "Adventure": 5,
+      "City": 3,
+      "Historical": 1,
+      "Beach": 1
+    },
+    "acierto": false
+  },
+  {
+    "UserID": 2,
+    "nombre": "Rohan",
+    "preferencias": "Nature, Adventure",
+    "historial_entrenamiento": [
+      "Leh Ladakh (ID 385)",
+      "Goa Beaches (ID 707)"
+    ],
+    "ultima_visita_prueba": "Goa Beaches (ID 437)",
+    "top_recomendados": [
+      "Leh Ladakh (ID 880)",
+      "Leh Ladakh (ID 115)",
+      "Leh Ladakh (ID 90)",
+      "Leh Ladakh (ID 495)",
+      "Taj Mahal (ID 466)",
+      "Leh Ladakh (ID 195)",
+      "Leh Ladakh (ID 235)",
+      "Leh Ladakh (ID 5)",
+      "Leh Ladakh (ID 810)",
+      "Leh Ladakh (ID 660)"
+    ],
+    "tipos_recomendados": {
+      "Adventure": 9,
+      "Historical": 1
+    },
+    "acierto": false
+  },
+  {
+    "UserID": 8,
+    "nombre": "Vivaan",
+    "preferencias": "Nature, Adventure",
+    "historial_entrenamiento": [
+      "Leh Ladakh (ID 50)"
+    ],
+    "ultima_visita_prueba": "Kerala Backwaters (ID 204)",
+    "top_recomendados": [
+      "Taj Mahal (ID 306)",
+      "Taj Mahal (ID 971)",
+      "Taj Mahal (ID 366)",
+      "Taj Mahal (ID 166)",
+      "Kerala Backwaters (ID 759)",
+      "Kerala Backwaters (ID 569)",
+      "Taj Mahal (ID 921)",
+      "Kerala Backwaters (ID 969)",
+      "Kerala Backwaters (ID 584)",
+      "Kerala Backwaters (ID 369)"
+    ],
+    "tipos_recomendados": {
+      "Historical": 5,
+      "Nature": 5
+    },
+    "acierto": false
+  },
+  {
+    "UserID": 15,
+    "nombre": "Karan",
+    "preferencias": "City, Historical",
+    "historial_entrenamiento": [
+      "Goa Beaches (ID 222)",
+      "Leh Ladakh (ID 315)",
+      "Kerala Backwaters (ID 974)"
+    ],
+    "ultima_visita_prueba": "Taj Mahal (ID 701)",
+    "top_recomendados": [
+      "Leh Ladakh (ID 525)",
+      "Goa Beaches (ID 757)",
+      "Goa Beaches (ID 732)",
+      "Leh Ladakh (ID 970)",
+      "Goa Beaches (ID 297)",
+      "Goa Beaches (ID 867)",
+      "Taj Mahal (ID 801)",
+      "Kerala Backwaters (ID 94)",
+      "Leh Ladakh (ID 625)",
+      "Goa Beaches (ID 52)"
+    ],
+    "tipos_recomendados": {
+      "Beach": 5,
+      "Adventure": 3,
+      "Historical": 1,
+      "Nature": 1
+    },
+    "acierto": false
+  }
+]

@@ -1,0 +1,38 @@
+{
+  "module": "modulo_3_recomendacion",
+  "model_name": "DosTorres_contenido",
+  "trainable_params": 73888,
+  "search_budget": {
+    "configs_tested": 12,
+    "total_compute_min": 0.12015680074691773
+  },
+  "seeds_evaluated": 30,
+  "metrics": {
+    "precision": {
+      "mean": 0.0010852713178294401,
+      "std": 0.0005328090272035969,
+      "min": 0.0003875968992248,
+      "max": 0.0023255813953488
+    },
+    "recall": {
+      "mean": 0.010852713178294525,
+      "std": 0.005328090272036054,
+      "min": 0.003875968992248,
+      "max": 0.0232558139534883
+    },
+    "ndcg": {
+      "mean": 0.004921416716113986,
+      "std": 0.0025515020297988697,
+      "min": 0.0012227320805648,
+      "max": 0.009282711802241
+    },
+    "cobertura": {
+      "mean": 0.24366666666666661,
+      "std": 0.14124064408034215,
+      "min": 0.06,
+      "max": 0.461
+    }
+  },
+  "best_checkpoint": "modulo_3_recomendacion/artifacts/models/dos_torres.pt",
+  "figures_dir": "modulo_3_recomendacion/artifacts/figures/"
+}

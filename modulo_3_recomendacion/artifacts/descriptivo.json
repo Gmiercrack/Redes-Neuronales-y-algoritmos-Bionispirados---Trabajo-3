@@ -1,0 +1,87 @@
+{
+  "usuarios": 999,
+  "destinos_id": 1000,
+  "destinos_nombre_unico": 5,
+  "visitas": 999,
+  "resenas": 999,
+  "interacciones_totales": 1998,
+  "pares_usuario_destino_unicos": 1998,
+  "densidad": 0.002,
+  "usuarios_con_interaccion": 858,
+  "escala_experience_rating": [
+    1,
+    5
+  ],
+  "escala_rating_resena": [
+    1,
+    5
+  ],
+  "distribucion_experience_rating": {
+    "1": 206,
+    "2": 228,
+    "3": 201,
+    "4": 183,
+    "5": 181
+  },
+  "fechas_distintas": {
+    "2024-01-01": 333,
+    "2024-02-15": 333,
+    "2024-03-20": 333
+  },
+  "textos_resena_distintos": {
+    "Incredible monument!": 333,
+    "Loved the beaches!": 333,
+    "A historical wonder": 333
+  },
+  "combinaciones_preferencias": {
+    "Beaches, Historical": 333,
+    "Nature, Adventure": 333,
+    "City, Historical": 333
+  },
+  "copias_por_nombre_destino": {
+    "Taj Mahal": 200,
+    "Goa Beaches": 200,
+    "Jaipur City": 200,
+    "Kerala Backwaters": 200,
+    "Leh Ladakh": 200
+  },
+  "visitas_tipo_coincide_preferencia": 0.4174174174174174,
+  "esperado_al_azar": 0.4,
+  "rating_medio_si_coincide": 2.906474820143885,
+  "rating_medio_si_no_coincide": 2.9037800687285222,
+  "variables_usuario": [
+    "UserID",
+    "Name",
+    "Email",
+    "Preferences",
+    "Gender",
+    "NumberOfAdults",
+    "NumberOfChildren"
+  ],
+  "variables_destino": [
+    "DestinationID",
+    "Name",
+    "State",
+    "Type",
+    "Popularity",
+    "BestTimeToVisit"
+  ],
+  "particion": {
+    "entrenamiento": 1662,
+    "validacion": 78,
+    "prueba": 258,
+    "usuarios_prueba_pocas": 92,
+    "usuarios_prueba_muchas": 166
+  },
+  "interacciones_por_usuario": {
+    "1": 252,
+    "2": 280,
+    "3": 195,
+    "4": 79,
+    "5": 31,
+    "6": 17,
+    "7": 4
+  },
+  "prop_usuarios_1_interaccion": 0.2937062937062937,
+  "participacion_top10pct_destinos": 0.23573573573573572
+}
