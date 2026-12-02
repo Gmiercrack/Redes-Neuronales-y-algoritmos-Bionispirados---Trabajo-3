@@ -28,10 +28,8 @@ import pandas as pd  # noqa: E402
 import streamlit as st  # noqa: E402
 from PIL import Image, ImageOps  # noqa: E402
 
-# 3) Contrato 3: importación exclusiva de funciones de inferencia.
-from modulo_1_demanda.src.predict import predict_demand, rutas_disponibles  # noqa: E402
-from modulo_2_imagenes.src.predict import predict_driver  # noqa: E402
-from modulo_3_recomendacion.src.predict import PREFERENCIAS, recommend_destinations  # noqa: E402
+# 3) Contrato 3: cada función de inferencia (`modulo_*/src/predict.py`) se importa bajo demanda
+# dentro de su pestaña para evitar cargar los 3 modelos simultáneamente en el arranque inicial.
 
 # --------------------------------------------------------------------------- Configuración y enlaces
 # Completar con las URLs definitivas al publicar el blog, el repositorio y los videos.
@@ -228,6 +226,8 @@ def _estilo_chart(chart: alt.Chart) -> alt.Chart:
 
 @st.cache_data(show_spinner=False, max_entries=64)
 def _inferir_demanda(ruta: str, ocupacion_obj: float, cuantil: float, origen: str | None) -> dict:
+    from modulo_1_demanda.src.predict import predict_demand
+
     return predict_demand(ruta=ruta, ocupacion_obj=ocupacion_obj, cuantil=cuantil, origen=origen)
 
 
@@ -240,6 +240,8 @@ def _leer_imagen_ejemplo_m2(img_id: str) -> bytes:
 
 @st.cache_data(show_spinner=False, max_entries=48)
 def _inferir_conductor(image_bytes: bytes, image_hash: str, umbral_alerta: float) -> dict:
+    from modulo_2_imagenes.src.predict import predict_driver
+
     del image_hash  # clave explícita para invalidación limpia del caché
     return predict_driver(image_bytes=image_bytes, umbral_alerta=umbral_alerta)
 
@@ -257,6 +259,8 @@ def _catalogo_usuarios_m3() -> pd.DataFrame:
 
 @st.cache_data(show_spinner=False, max_entries=64)
 def _inferir_recomendaciones(user_id: int | None, preferencias: tuple[str, ...], k: int) -> dict:
+    from modulo_3_recomendacion.src.predict import recommend_destinations
+
     return recommend_destinations(user_id=user_id, preferencias=list(preferencias), k=k)
 
 
@@ -312,6 +316,8 @@ def _render_cabecera() -> None:
 
 # --------------------------------------------------------------------------- Pestaña 1: Demanda y Flota
 def _render_tab_m1() -> None:
+    from modulo_1_demanda.src.predict import rutas_disponibles
+
     st.subheader("Pronóstico de demanda a 30 días y dimensionamiento de flota")
     st.caption(
         "Selecciona una ruta intermunicipal y ajusta la ocupación objetivo y el cuantil de cobertura para observar "
@@ -689,6 +695,8 @@ def _render_tab_m2() -> None:
 
 # --------------------------------------------------------------------------- Pestaña 3: Recomendación
 def _render_tab_m3() -> None:
+    from modulo_3_recomendacion.src.predict import PREFERENCIAS
+
     st.subheader("Recomendación personalizada de destinos turísticos (India)")
     st.caption(
         "Selecciona un cliente existente para consultar su historial y sus Top-K recomendaciones con Dos Torres "
@@ -831,19 +839,26 @@ def main() -> None:
     _render_sidebar()
     _render_cabecera()
 
-    tab1, tab2, tab3 = st.tabs(
-        [
-            "1 · Demanda y Operación de Flota",
-            "2 · Seguridad Vial (Conducción Distractiva)",
-            "3 · Recomendación de Destinos",
-        ]
+    modulo = st.segmented_control(
+        "Módulo activo",
+        options=["m1", "m2", "m3"],
+        default="m1",
+        required=True,
+        format_func=lambda m: {
+            "m1": "1 · Demanda y Operación de Flota",
+            "m2": "2 · Seguridad Vial (Conducción Distractiva)",
+            "m3": "3 · Recomendación de Destinos",
+        }[m],
+        width="stretch",
+        label_visibility="collapsed",
+        key="modulo_activo",
     )
-    with tab1:
-        _render_tab_m1()
-    with tab2:
+    if modulo == "m2":
         _render_tab_m2()
-    with tab3:
+    elif modulo == "m3":
         _render_tab_m3()
+    else:
+        _render_tab_m1()
 
 
 if __name__ == "__main__":

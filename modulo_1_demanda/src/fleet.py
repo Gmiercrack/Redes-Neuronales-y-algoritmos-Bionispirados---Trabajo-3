@@ -19,6 +19,7 @@ Normas (citadas en el config):
     CST arts. 161 y 172; Ley 2101 de 2021 (42 h/sem desde julio 2026); Decreto 1393 de 1970, art. 56
     (derogó lit. d num. 1 art. 162 CST, tope 10 h/día); Ley 336 de 1996 art. 36 y PESV.
 """
+import gc
 import math
 from pathlib import Path
 
@@ -31,7 +32,11 @@ RAIZ = Path(__file__).resolve().parents[2]
 def capacidades_y_mezcla(cfg: dict):
     """Capacidad efectiva por clase y mezcla por ruta usando solo datos hasta fin_validacion."""
     op = cfg["operacion"]
-    r = pd.read_parquet(RAIZ / Path(cfg["datos"]["archivo_procesado"]).with_name("registros_rutas.parquet"))
+    cols = ["fecha", "ruta", "clase_vehiculo", "despachos", "pasajeros"]
+    r = pd.read_parquet(
+        RAIZ / Path(cfg["datos"]["archivo_procesado"]).with_name("registros_rutas.parquet"),
+        columns=cols,
+    )
     fin_val = cfg.get("particion", {}).get("fin_validacion")
     r_hist = r[r.fecha <= pd.Timestamp(fin_val)] if fin_val else r
     if r_hist.empty:
@@ -42,6 +47,8 @@ def capacidades_y_mezcla(cfg: dict):
     mezcla = ult.groupby(["ruta", "clase_vehiculo"]).despachos.sum().unstack(fill_value=0)
     mezcla = mezcla.div(mezcla.sum(1), axis=0)
     cap_ruta = (mezcla * cap.reindex(mezcla.columns)).sum(1)
+    del r, r_hist, uno, ult
+    gc.collect()
     return cap, mezcla, cap_ruta
 
 
