@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0E4D64"/>
+      <stop offset="1" stop-color="#137C8B"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#g)"/>
+  <!-- carretera curva -->
+  <path d="M120 400 C 120 300, 230 300, 256 240 S 330 130, 400 120" fill="none" stroke="#F4F1E8" stroke-width="56" stroke-linecap="round"/>
+  <path d="M120 400 C 120 300, 230 300, 256 240 S 330 130, 400 120" fill="none" stroke="#0E4D64" stroke-width="7" stroke-linecap="round" stroke-dasharray="22 20"/>
+  <!-- tres paradas = tres módulos -->
+  <circle cx="120" cy="400" r="26" fill="#F2A541"/>
+  <circle cx="256" cy="240" r="26" fill="#F2A541"/>
+  <!-- destino: pin -->
+  <path d="M400 62 c-33 0 -58 25 -58 57 c0 42 58 99 58 99 s58 -57 58 -99 c0 -32 -25 -57 -58 -57z" fill="#F2A541"/>
+  <circle cx="400" cy="119" r="20" fill="#0E4D64"/>
+</svg>
