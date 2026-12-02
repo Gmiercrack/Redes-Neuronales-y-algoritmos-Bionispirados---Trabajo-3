@@ -36,10 +36,13 @@ from PIL import Image, ImageOps  # noqa: E402
 ENLACES = {
     "reporte_tecnico": "https://gmiercrack.github.io/Redes-Neuronales-y-algoritmos-Bionispirados---Trabajo-3/",
     "repositorio_git": "https://github.com/Gmiercrack/Redes-Neuronales-y-algoritmos-Bionispirados---Trabajo-3",
-    "video_promocional": "",      # URL del video promocional (2-3 min)
+    "video_promocional": "https://drive.google.com/file/d/17bbdTCtNyMupeJzLYhN4oFPyPNre4mEu/view?usp=drive_link",
     "videos_individuales": [      # Lista de (etiqueta, url) para videos de contribución individual
         ("Video individual — Gian Carlo Mier Estrada", ""),
-        ("Video individual — Nestor Enrique Mendoza Rueda", ""),
+        (
+            "Video individual — Nestor Enrique Mendoza Rueda",
+            "https://drive.google.com/file/d/1g0J74QJa49zxE9bJZifeJUOBUZn4merD/view?usp=drive_link",
+        ),
     ],
 }
 
