@@ -226,6 +226,21 @@ necesitan unos pocos días al año. La flota propia debe cubrir la demanda de un
 
 # Módulo 3 — Recomendación de destinos
 
+## 3.0 Caso de uso
+
+- **Canal:** la página web y la app de la empresa, en la sección "Inspírate" de la línea de turismo
+  internacional en India.
+- **Momento:** cuando el cliente inicia sesión y entra a esa sección, y otra vez en el correo de
+  confirmación después de comprar un pasaje (para sugerir el siguiente viaje).
+- **Cuántos destinos se muestran:** **K = 10**, en un carrusel; en el correo se muestran los primeros 3.
+  K se puede cambiar desde la línea de comandos (`--k`).
+- **Información disponible en ese momento:**
+  - *Cliente registrado:* su perfil (preferencias declaradas al registrarse, género, número de adultos y
+    de niños) y su historial de visitas y reseñas.
+  - *Cliente nuevo:* solo las preferencias que marca al registrarse; no hay historial, por eso se
+    evaluó por separado (pregunta de negocio 1).
+  - No se usa información de la sesión actual (búsquedas o clics), porque el conjunto de datos no la tiene.
+
 ## 3.1 Datos y diagnóstico
 
 **Fuente:** Mehra (2024), *Travel Recommendation Dataset*, Kaggle. Copia en `data/kaggle/`.
