@@ -29,6 +29,8 @@ class Contexto:
         self.part = datos.particionar(cfg, self.hist, self.rev)
         p = self.part
         self.ent_u, self.ent_i = p.ent.UserID.to_numpy() - 1, p.ent.DestinationID.to_numpy() - 1
+        self.ent_r = p.ent.rating.to_numpy(float)
+        self.val_r, self.te_r = p.val.rating.to_numpy(float), p.prueba.rating.to_numpy(float)
         self.excl_val, self.excl_test = {}, {}
         for u, i in zip(self.ent_u, self.ent_i):
             self.excl_val.setdefault(u, set()).add(i)
@@ -148,6 +150,50 @@ def etapa_busqueda(ctx):
     return df
 
 
+def etapa_ncf(ctx):
+    """NCF de clase: búsqueda pequeña (criterio: RMSE de validación) y 30 semillas."""
+    c = ctx.cfg["ncf"]
+    rng = np.random.default_rng(ctx.cfg["busqueda"]["semilla"])
+    base, n = ctx.cfg["semillas"]["base"], ctx.cfg["semillas"]["n_semillas"]
+
+    def entrenar(hp, semilla):
+        m = modelos.NCF(ctx.n_u, ctx.n_i, ctx.Xu, ctx.Xd, int(hp["embedding_dim"]), int(hp["ocultas"]), hp["dropout"],
+                        centro=float(ctx.ent_r.mean()))
+        return modelos.entrenar_ncf(m, ctx.ent_u, ctx.ent_i, ctx.ent_r, ctx.val_u, ctx.val_i, ctx.val_r, {**c, **hp}, semilla)
+
+    bus = []
+    for k in range(c["n_configuraciones"]):
+        hp = {kk: v[rng.integers(len(v))] for kk, v in c["espacio"].items()}
+        m, h = entrenar(hp, base)
+        bus.append({"config": k, **hp, "val_rmse": h["mejor_val_rmse"], "segundos": h["segundos"],
+                    "n_parametros": modelos.n_parametros(m)})
+        print(f"  NCF #{k} {hp} -> RMSE val {h['mejor_val_rmse']:.3f}", flush=True)
+    bus = pd.DataFrame(bus)
+    bus.to_csv(ctx.dir / "busqueda_ncf.csv", index=False)
+    hp = bus.sort_values("val_rmse").iloc[0][list(c["espacio"])].to_dict()
+    filas, por_k, mejor = [], [], np.inf
+    rmse_media = float(np.sqrt(np.mean((ctx.te_r - ctx.ent_r.mean()) ** 2)))
+    for k in range(n):
+        m, h = entrenar(hp, base + k)
+        m.eval()
+        with torch.no_grad():
+            s = m.todos().numpy()
+            pred_te = m(torch.tensor(ctx.te_u), torch.tensor(ctx.te_i)).numpy()
+        rmse = float(np.sqrt(np.mean((ctx.te_r - pred_te) ** 2)))
+        filas.append({"modelo": "NCF", "semilla": base + k, "val_rmse": h["mejor_val_rmse"], "rmse_prueba": rmse,
+                      "rmse_prueba_media_global": rmse_media, "segundos": h["segundos"], **ctx.prueba(s)[0]})
+        por_k += _por_k(ctx, s, "NCF", base + k)
+        print(f"  NCF semilla {base + k}: RMSE {rmse:.3f} (media global {rmse_media:.3f})  NDCG@{ctx.K} {filas[-1]['ndcg']:.4f}", flush=True)
+        if h["mejor_val_rmse"] < mejor:
+            mejor = h["mejor_val_rmse"]
+            torch.save({"estado": m.state_dict(), "config": hp, "centro": float(ctx.ent_r.mean())}, ctx.dir / "models" / "ncf.pt")
+            np.savez_compressed(ctx.dir / "scores_ncf.npz", ncf=s.astype(np.float32))
+            (ctx.dir / "curvas_ncf.json").write_text(json.dumps(h, default=float))
+    pd.DataFrame(filas).to_csv(ctx.dir / "semillas_ncf.csv", index=False)
+    pd.DataFrame(por_k).to_csv(ctx.dir / "por_k_semillas_ncf.csv", index=False)
+    (ctx.dir / "mejor_config_ncf.json").write_text(json.dumps(hp, indent=2, default=float))
+
+
 def _config_final(ctx):
     m = json.loads((ctx.dir / "mejor_config.json").read_text())
     cr = copy.deepcopy(ctx.cfg["red"])
@@ -190,7 +236,7 @@ def etapa_resumen(ctx):
     ref = np.load(ctx.dir / "scores_referencia.npz")
     red = np.load(ctx.dir / "scores_red.npz")
     modelos_s = {"Aleatorio": ref["Aleatorio"], "Popularidad": ref["Popularidad"], "Contenido": ref["Contenido"],
-                 "MF-BPR": ref["MF-BPR"], "Dos torres": red["dos_torres"]}
+                 "MF-BPR": ref["MF-BPR"], "NCF": np.load(ctx.dir / "scores_ncf.npz")["ncf"], "Dos torres": red["dos_torres"]}
     filas = []
     pocas = ctx.n_ent_usuario[ctx.te_u] <= ctx.cfg["evaluacion"]["umbral_pocas"]
     for nombre, s in modelos_s.items():
@@ -203,7 +249,7 @@ def etapa_resumen(ctx):
     df = pd.DataFrame(filas)
     # Aleatorio, MF-BPR y Dos torres dependen de la semilla: se reporta la MEDIA de 30 semillas en cada K
     # (no una semilla suelta ni la mejor en validación, que sesgan la comparación).
-    sk = pd.concat([pd.read_csv(ctx.dir / "por_k_semillas_referencia.csv"), pd.read_csv(ctx.dir / "por_k_semillas_red.csv")])
+    sk = pd.concat([pd.read_csv(ctx.dir / f) for f in ("por_k_semillas_referencia.csv", "por_k_semillas_red.csv", "por_k_semillas_ncf.csv")])
     media = sk.groupby(["modelo", "K"])[["precision", "recall", "ndcg", "cobertura"]].mean().reset_index()
     sd = sk.groupby(["modelo", "K"])[["ndcg"]].std().rename(columns={"ndcg": "ndcg_sd"}).reset_index()
     media = media.merge(sd, on=["modelo", "K"]).assign(grupo="todos", fuente="media de 30 semillas")
@@ -225,13 +271,17 @@ def etapa_resumen(ctx):
 
     sem = pd.read_csv(ctx.dir / "semillas.csv")
     rs = pd.read_csv(ctx.dir / "referencia_semillas.csv")
-    allr = pd.concat([rs, sem])
+    sn = pd.read_csv(ctx.dir / "semillas_ncf.csv")
+    allr = pd.concat([rs, sem, sn])
     resumen = {m: {k: resumen_semillas(g[k]) for k in ("precision", "recall", "ndcg", "cobertura")}
                for m, g in allr.groupby("modelo")}
     # prueba de permutación: ¿la red supera al azar? fracción de semillas aleatorias con NDCG >= media de la red
     al = rs[rs.modelo == "Aleatorio"].ndcg
     resumen["p_valor_red_vs_aleatorio"] = float((al >= sem.ndcg.mean()).mean())
     resumen["p_valor_mf_vs_aleatorio"] = float((al >= rs[rs.modelo == "MF-BPR"].ndcg.mean()).mean())
+    resumen["p_valor_ncf_vs_aleatorio"] = float((al >= sn.ndcg.mean()).mean())
+    resumen["ncf_rmse_prueba"] = resumen_semillas(sn.rmse_prueba)
+    resumen["rmse_prueba_media_global"] = float(sn.rmse_prueba_media_global.iloc[0])
     (ctx.dir / "resumen_semillas.json").write_text(json.dumps(resumen, indent=2))
     bus = pd.read_csv(ctx.dir / "busqueda.csv")
     cr = _config_final(ctx)
@@ -271,11 +321,13 @@ def main(cfg: dict, demo: bool = False) -> None:
         etapa_busqueda(ctx)
     if etapa in ("todo", "semillas"):
         etapa_semillas(ctx)
-    if etapa in ("todo", "semillas", "resumen"):
+    if etapa in ("todo", "ncf"):
+        etapa_ncf(ctx)
+    if etapa in ("todo", "semillas", "ncf", "resumen"):
         etapa_resumen(ctx)
-    if etapa in ("todo", "semillas", "figuras"):
+    if etapa in ("todo", "semillas", "ncf", "figuras"):
         from modulo_3_recomendacion.src import figuras
         figuras.generar_todas(ctx)
-    if etapa in ("todo", "semillas", "negocio"):
+    if etapa in ("todo", "semillas", "ncf", "negocio"):
         from modulo_3_recomendacion.src import negocio
         negocio.main(ctx)

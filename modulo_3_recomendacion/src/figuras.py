@@ -9,7 +9,7 @@ import torch
 from common.plotting import guardar_figura
 from modulo_3_recomendacion.src import evaluate as ev, modelos
 
-COL = {"Aleatorio": "#9e9e9e", "Popularidad": "#e07b39", "Contenido": "#27ae60", "MF-BPR": "#2e86c1", "Dos torres": "#8e44ad"}
+COL = {"Aleatorio": "#9e9e9e", "Popularidad": "#e07b39", "Contenido": "#27ae60", "MF-BPR": "#2e86c1", "NCF": "#c0392b", "Dos torres": "#8e44ad"}
 
 
 def fig_cola_larga(ctx, d):
@@ -51,10 +51,10 @@ def fig_metricas_k(ctx, d):
 
 
 def fig_semillas(ctx, d):
-    s = pd.concat([pd.read_csv(d / "referencia_semillas.csv"), pd.read_csv(d / "semillas.csv")])
-    s = s[s.modelo.isin(["Aleatorio", "MF-BPR", "Dos torres"])]
-    fig, ax = plt.subplots(figsize=(7, 4))
-    orden = ["Aleatorio", "MF-BPR", "Dos torres"]
+    s = pd.concat([pd.read_csv(d / "referencia_semillas.csv"), pd.read_csv(d / "semillas.csv"), pd.read_csv(d / "semillas_ncf.csv")])
+    orden = ["Aleatorio", "MF-BPR", "NCF", "Dos torres"]
+    s = s[s.modelo.isin(orden)]
+    fig, ax = plt.subplots(figsize=(8, 4))
     ax.boxplot([s[s.modelo == m].ndcg for m in orden], tick_labels=orden)
     for j, m in enumerate(orden):
         v = s[s.modelo == m].ndcg
@@ -69,7 +69,7 @@ def fig_concentracion(ctx, d):
     ref = np.load(d / "scores_referencia.npz")
     red = np.load(d / "scores_red.npz")
     sc = {"Aleatorio": ref["Aleatorio"], "Popularidad": ref["Popularidad"], "Contenido": ref["Contenido"],
-          "MF-BPR": ref["MF-BPR"], "Dos torres": red["dos_torres"]}
+          "MF-BPR": ref["MF-BPR"], "NCF": np.load(d / "scores_ncf.npz")["ncf"], "Dos torres": red["dos_torres"]}
     todos = np.arange(ctx.n_u)
     pop_ent = np.bincount(ctx.ent_i, minlength=ctx.n_i)
     orden = np.argsort(-pop_ent - 1e-6 * ctx.popularity)

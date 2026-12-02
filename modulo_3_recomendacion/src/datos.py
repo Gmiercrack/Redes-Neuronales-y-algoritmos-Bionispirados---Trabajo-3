@@ -76,13 +76,16 @@ def particionar(cfg, hist, rev) -> Particion:
     val = h[(h.n >= 3) & (h.orden_desc == 1)]
     ent_h = h.drop(prueba.index).drop(val.index)
     fuera = set(zip(prueba.UserID, prueba.DestinationID)) | set(zip(val.UserID, val.DestinationID))
-    ent = ent_h[["UserID", "DestinationID"]]
+    ent = ent_h[["UserID", "DestinationID", "ExperienceRating"]].rename(columns={"ExperienceRating": "rating"})
     if cfg["datos"]["usar_resenas"]:
         r = rev[[(u, d) not in fuera for u, d in zip(rev.UserID, rev.DestinationID)]]
-        ent = pd.concat([ent, r[["UserID", "DestinationID"]]])
-    cols = ["UserID", "DestinationID"]
-    return Particion(ent.drop_duplicates().reset_index(drop=True), val[cols].reset_index(drop=True),
-                     prueba[cols].reset_index(drop=True))
+        ent = pd.concat([ent, r[["UserID", "DestinationID", "Rating"]].rename(columns={"Rating": "rating"})])
+    # un par (usuario, destino) repetido se queda con la calificación media
+    ent = ent.groupby(["UserID", "DestinationID"], as_index=False).rating.mean()
+    cols = ["UserID", "DestinationID", "ExperienceRating"]
+    ren = {"ExperienceRating": "rating"}
+    return Particion(ent, val[cols].rename(columns=ren).reset_index(drop=True),
+                     prueba[cols].rename(columns=ren).reset_index(drop=True))
 
 
 def contenido(dest, users):
