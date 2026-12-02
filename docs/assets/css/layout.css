@@ -1,0 +1,442 @@
+/* ==========================================================================
+   Estructura: progreso de lectura, cabecera, portada, grilla wiki, panel móvil
+   ========================================================================== */
+
+/* 1. Barra de progreso de lectura (Scroll-Driven Animation + fallback JS) */
+.progreso {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--acento);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  z-index: 1001;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes progreso-lectura {
+      from { transform: scaleX(0); }
+      to   { transform: scaleX(1); }
+    }
+    .progreso {
+      animation: progreso-lectura auto linear;
+      animation-timeline: scroll();
+    }
+  }
+}
+
+/* 2. Cabecera fija */
+.cabecera {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: var(--alto-cabecera);
+  background: rgba(251, 250, 247, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--filete);
+  font-family: var(--f-ui);
+}
+
+.cabecera__inner {
+  max-width: var(--ancho-pagina);
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 var(--e4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e3);
+}
+
+.cabecera .marca {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--tinta);
+  text-decoration: none;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.cabecera nav {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+}
+
+.cabecera nav a.secundario {
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--tenue);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.cabecera nav a.secundario:hover {
+  color: var(--acento);
+}
+
+.btn-indice {
+  display: none;
+  font-family: var(--f-ui);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--tinta);
+  background: var(--papel);
+  border: 1px solid var(--filete);
+  border-radius: var(--radio);
+  padding: 0.32rem 0.75rem;
+  cursor: pointer;
+}
+.btn-indice:hover {
+  border-color: var(--acento);
+  color: var(--acento);
+}
+
+/* 3. Portada académica */
+.portada {
+  position: relative;
+  z-index: 1;
+  max-width: var(--ancho-pagina);
+  margin: var(--e5) auto var(--e4);
+  padding: 0 var(--e4);
+}
+
+.portada__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 17.5rem;
+  gap: var(--e5);
+  align-items: end;
+  padding-bottom: var(--e4);
+  border-bottom: 1.5px solid var(--tinta);
+}
+
+.portada__principal .antetitulo {
+  font-family: var(--f-ui);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--acento);
+  margin-bottom: var(--e2);
+}
+
+.portada__principal .bajada {
+  margin-top: var(--e3);
+  margin-bottom: 0;
+  font-size: clamp(1.08rem, 1rem + 0.35vw, 1.24rem);
+  line-height: 1.55;
+  color: var(--tenue);
+  max-width: 58ch;
+}
+
+.portada__meta {
+  border-left: 1px solid var(--filete);
+  padding-left: var(--e4);
+  font-family: var(--f-ui);
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.portada__meta .autores {
+  font-weight: 600;
+  color: var(--tinta);
+  margin-bottom: 0.55rem;
+}
+
+.portada__meta .meta {
+  color: var(--tenue);
+  margin-bottom: 0;
+}
+
+/* 4. Grilla principal estilo wiki */
+.pagina {
+  position: relative;
+  z-index: 1;
+  max-width: var(--ancho-pagina);
+  margin: 0 auto var(--e6);
+  padding: 0 var(--e4);
+  display: grid;
+  grid-template-columns: var(--ancho-indice) minmax(0, 1fr);
+  gap: var(--e5);
+  align-items: start;
+}
+
+/* Índice lateral fijo */
+.indice {
+  position: sticky;
+  top: calc(var(--alto-cabecera) + 1.25rem);
+  max-height: calc(100vh - var(--alto-cabecera) - 2.25rem);
+  overflow-y: auto;
+  background: var(--lamina);
+  border: 1px solid var(--filete);
+  border-radius: var(--radio);
+  padding: 1rem 1rem 1.1rem;
+  font-family: var(--f-ui);
+  font-size: 0.82rem;
+  box-shadow: var(--sombra);
+}
+
+.indice h2 {
+  font-family: var(--f-ui);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tenue);
+  margin: 0 0 0.7rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--filete);
+}
+
+.indice ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.indice li {
+  margin: 0.15rem 0;
+}
+
+.indice .grupo-indice {
+  margin-top: 0.85rem;
+  margin-bottom: 0.3rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--filete);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--color-parte, var(--tenue));
+}
+
+.indice a {
+  display: block;
+  padding: 0.22rem 0.45rem;
+  border-radius: 4px;
+  color: var(--tenue);
+  text-decoration: none;
+  line-height: 1.35;
+  border-left: 2px solid transparent;
+}
+.indice a:hover {
+  color: var(--tinta);
+  background: var(--papel);
+}
+.indice a.activo {
+  color: var(--tinta);
+  font-weight: 600;
+  background: var(--papel);
+  border-left-color: var(--color-parte, var(--acento));
+}
+
+.indice ol ol {
+  padding-left: 0.75rem;
+  margin-top: 0.1rem;
+  margin-bottom: 0.25rem;
+}
+.indice ol ol a {
+  font-size: 0.78rem;
+  padding: 0.16rem 0.4rem;
+}
+
+/* Lámina principal */
+.wiki-caja {
+  background: var(--lamina);
+  border: 1px solid var(--filete);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  overflow: visible;
+}
+
+.wiki-barra {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.65rem var(--e5);
+  background: var(--papel);
+  border-bottom: 1px solid var(--filete);
+  border-radius: var(--radio) var(--radio) 0 0;
+  font-family: var(--f-ui);
+  font-size: 0.8rem;
+  color: var(--tenue);
+}
+
+.reporte {
+  padding: var(--e5) var(--e5) var(--e6);
+  max-width: 100%;
+}
+
+.reporte > section:first-child > h2:first-child {
+  margin-top: 0;
+}
+
+/* Secciones con color por parte (data-parte) */
+.reporte section[data-parte] {
+  margin-top: var(--e5);
+  padding-top: var(--e4);
+  border-top: 3px solid var(--color-parte);
+}
+
+.reporte section[data-parte="m1"]     { --color-parte: var(--m1); }
+.reporte section[data-parte="m2"]     { --color-parte: var(--m2); }
+.reporte section[data-parte="m3"]     { --color-parte: var(--m3); }
+.reporte section[data-parte="cierre"] { --color-parte: var(--cierre); }
+
+.reporte section[data-parte] > h2:first-of-type {
+  margin-top: 0.2rem;
+}
+
+/* 5. Panel modal móvil (<dialog>) */
+dialog.panel-indice {
+  padding: 0;
+  margin: 0 0 0 auto;
+  width: min(86vw, 22rem);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  border: 0;
+  border-left: 1px solid var(--filete);
+  background: var(--lamina);
+  color: var(--tinta);
+  font-family: var(--f-ui);
+}
+
+dialog.panel-indice[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.panel-indice:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.panel-indice::backdrop {
+  background: rgba(25, 25, 25, 0.42);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.panel-indice__cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--filete);
+  background: var(--papel);
+}
+
+.panel-indice__cab h1 {
+  font-family: var(--f-ui);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tinta);
+  font-variation-settings: normal;
+}
+
+.panel-indice .cerrar {
+  font-family: var(--f-ui);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--tinta);
+  background: var(--lamina);
+  border: 1px solid var(--filete);
+  border-radius: var(--radio);
+  padding: 0.3rem 0.7rem;
+  cursor: pointer;
+}
+
+.panel-indice .contenido {
+  padding: 0.9rem 1rem 2rem;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.panel-indice .contenido .indice {
+  position: static;
+  max-height: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  background: transparent;
+}
+
+.panel-indice .contenido .indice h2 {
+  display: none;
+}
+
+/* 6. Pie de página institucional */
+.pie {
+  position: relative;
+  z-index: 1;
+  max-width: var(--ancho-pagina);
+  margin: 0 auto var(--e5);
+  padding: var(--e4) var(--e4) 0;
+  border-top: 1px solid var(--filete);
+  font-family: var(--f-ui);
+  font-size: 0.84rem;
+  color: var(--tenue);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.6rem 1.5rem;
+}
+
+.pie p {
+  margin: 0;
+}
+
+/* 7. Responsivo (< 940px) */
+@media (max-width: 940px) {
+  .cabecera nav a.secundario {
+    display: none;
+  }
+  .btn-indice {
+    display: inline-flex;
+    align-items: center;
+  }
+  .portada {
+    margin-top: var(--e4);
+  }
+  .portada__grid {
+    grid-template-columns: 1fr;
+    gap: var(--e3);
+  }
+  .portada__meta {
+    border-left: 0;
+    padding-left: 0;
+    border-top: 1px solid var(--filete);
+    padding-top: var(--e3);
+  }
+  .pagina {
+    grid-template-columns: 1fr;
+    gap: var(--e4);
+  }
+  .pagina > .indice {
+    display: none;
+  }
+  .wiki-barra,
+  .reporte {
+    padding-left: var(--e4);
+    padding-right: var(--e4);
+  }
+}
+
+@media (max-width: 600px) {
+  .portada,
+  .pagina,
+  .cabecera__inner,
+  .pie {
+    padding-left: var(--e3);
+    padding-right: var(--e3);
+  }
+  .reporte {
+    padding: var(--e4) var(--e3) var(--e5);
+  }
+}

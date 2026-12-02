@@ -25,7 +25,7 @@ def _recursos():
     d = RAIZ / cfg["artefactos"]["dir"] / "models"
     cargados = {}
     for nombre in ("dos_torres", "dos_torres_contenido"):
-        ck = torch.load(d / f"{nombre}.pt", weights_only=False)
+        ck = torch.load(d / f"{nombre}.pt", map_location="cpu", weights_only=False)
         c = ck["config"]
         m = modelos.DosTorres(len(users), len(dest), Xu, Xd, c["embedding_dim"], c["ocultas"], c["dropout"], c["usar_id"])
         m.load_state_dict(ck["estado"]); m.eval()

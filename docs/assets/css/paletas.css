@@ -1,0 +1,28 @@
+/* ==========================================================================
+   Paleta base "Lino y grafito" + colores identificadores por módulo (Trabajo 3)
+   ========================================================================== */
+:root {
+  /* Superficies y tintas */
+  --papel: #F1EEE8;
+  --lamina: #FBFAF7;
+  --tinta: #2A2A2A;
+  --tenue: #65635E;
+  --filete: #D6D2C8;
+  --acento: #2F5D50;
+
+  /* Colores por bloque temático (data-parte) */
+  --m1: #3A5A80;      /* Módulo 1 · Demanda y Flota */
+  --m2: #A24C24;      /* Módulo 2 · Conducción Distractiva */
+  --m3: #6A4C7A;      /* Módulo 3 · Recomendación de Destinos */
+  --cierre: #2F5D50;  /* Síntesis, Ética, IA y Reproducibilidad */
+
+  /* Semántica de estados y callouts */
+  --ok: #2E6B3F;
+  --aviso: #8A5A00;
+  --error: #9B2C2C;
+
+  /* Derivados suaves */
+  --papel-alto: #E8E4DC;
+  --sombra: 0 1px 2px rgba(42, 42, 42, 0.05), 0 8px 24px rgba(42, 42, 42, 0.04);
+  --color-parte: var(--acento);
+}
