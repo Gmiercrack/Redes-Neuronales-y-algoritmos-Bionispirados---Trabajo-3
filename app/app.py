@@ -36,12 +36,12 @@ from modulo_3_recomendacion.src.predict import PREFERENCIAS, recommend_destinati
 # --------------------------------------------------------------------------- Configuración y enlaces
 # Completar con las URLs definitivas al publicar el blog, el repositorio y los videos.
 ENLACES = {
-    "reporte_tecnico": "",        # URL del reporte técnico (GitHub Pages / blog)
-    "repositorio_git": "",        # URL del repositorio Git
+    "reporte_tecnico": "https://gmiercrack.github.io/Redes-Neuronales-y-algoritmos-Bionispirados---Trabajo-3/",
+    "repositorio_git": "https://github.com/Gmiercrack/Redes-Neuronales-y-algoritmos-Bionispirados---Trabajo-3",
     "video_promocional": "",      # URL del video promocional (2-3 min)
     "videos_individuales": [      # Lista de (etiqueta, url) para videos de contribución individual
-        ("Video contribución individual — Integrante 1", ""),
-        ("Video contribución individual — Integrante 2", ""),
+        ("Video individual — Gian Carlo Mier Estrada", ""),
+        ("Video individual — Nestor Enrique Mendoza Rueda", ""),
     ],
 }
 
