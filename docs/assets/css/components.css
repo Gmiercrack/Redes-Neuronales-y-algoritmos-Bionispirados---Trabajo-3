@@ -1,0 +1,607 @@
+/* ==========================================================================
+   Componentes editoriales: fichas, tablas APA, figuras, ecuaciones, callouts
+   ========================================================================== */
+
+/* Capitular del resumen */
+.capitular::first-letter {
+  float: left;
+  font-family: var(--f-titulo);
+  font-size: 3.35rem;
+  line-height: 0.84;
+  padding: 0.14rem 0.5rem 0 0;
+  color: var(--acento);
+  font-weight: 600;
+}
+
+/* Antetítulo de sección */
+.reporte .antetitulo {
+  font-family: var(--f-ui);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-parte, var(--acento));
+  margin: -0.5rem 0 var(--e3);
+}
+
+.num-sec {
+  color: var(--color-parte, var(--acento));
+  font-family: var(--f-ui);
+  font-weight: 600;
+  font-size: 0.85em;
+  margin-right: 0.45rem;
+}
+
+/* Ficha técnica (.ficha) */
+.ficha {
+  margin: var(--e4) 0;
+  border: 1px solid var(--filete);
+  border-radius: var(--radio);
+  background: var(--papel);
+  font-family: var(--f-ui);
+  font-size: var(--fs-ui);
+  overflow: hidden;
+}
+
+.ficha > header {
+  padding: 0.6rem 1rem;
+  font-weight: 700;
+  font-size: 0.82rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-parte, var(--acento));
+  background: rgba(251, 250, 247, 0.85);
+  border-bottom: 1px solid var(--filete);
+}
+
+.ficha dl {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  display: grid;
+  grid-template-columns: minmax(9rem, 13.5rem) minmax(0, 1fr);
+  gap: 0.42rem 1.2rem;
+}
+
+.ficha dt {
+  font-weight: 600;
+  color: var(--tenue);
+}
+
+.ficha dd {
+  margin: 0;
+  color: var(--tinta);
+}
+
+@media (max-width: 600px) {
+  .ficha dl {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+  .ficha dd {
+    margin-bottom: 0.55rem;
+  }
+}
+
+/* Tablas académicas estilo APA / booktabs (.tabla-paper) */
+.tabla-paper {
+  margin: var(--e4) 0 var(--e5);
+  font-family: var(--f-ui);
+}
+
+.tabla-paper .titulo-tabla {
+  margin-bottom: 0.55rem;
+  line-height: 1.4;
+}
+
+.tabla-paper .titulo-tabla .num {
+  display: block;
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: var(--color-parte, var(--tinta));
+}
+
+.tabla-paper .titulo-tabla .titulo {
+  font-style: italic;
+  font-size: 0.94rem;
+  color: var(--tinta);
+}
+
+.tabla-paper .contenedor {
+  overflow: auto;
+  max-inline-size: 100%;
+  border-top: 1.5px solid var(--tinta);
+  border-bottom: 1.5px solid var(--tinta);
+  background: var(--lamina);
+}
+
+.tabla-paper table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabla-paper thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--papel);
+  color: var(--tinta);
+  font-weight: 600;
+  text-align: right;
+  padding: 0.55rem 0.7rem;
+  border-bottom: 1px solid var(--tinta);
+  white-space: nowrap;
+}
+
+.tabla-paper thead th:first-child,
+.tabla-paper thead th.txt {
+  text-align: left;
+}
+
+.tabla-paper tbody th[scope="row"] {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: var(--lamina);
+  font-weight: 600;
+  text-align: left;
+  padding: 0.48rem 0.7rem;
+  border-bottom: 1px solid var(--filete);
+  color: var(--tinta);
+}
+
+.tabla-paper tbody td {
+  text-align: right;
+  padding: 0.48rem 0.7rem;
+  border-bottom: 1px solid var(--filete);
+  vertical-align: top;
+}
+
+.tabla-paper tbody td.txt {
+  text-align: left;
+  white-space: normal;
+  min-width: 12rem;
+}
+
+.tabla-paper tbody tr:last-child th,
+.tabla-paper tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.tabla-paper tr.grupo-fila th {
+  position: static;
+  background: rgba(241, 238, 232, 0.75);
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-parte, var(--tenue));
+  text-align: left;
+  padding: 0.42rem 0.7rem;
+  border-bottom: 1px solid var(--filete);
+}
+
+.tabla-paper tr.mejor th,
+.tabla-paper tr.mejor td {
+  background: rgba(47, 93, 80, 0.08);
+  font-weight: 600;
+}
+
+.tabla-paper .nota {
+  margin: 0.5rem 0 0;
+  font-size: var(--fs-peq);
+  line-height: 1.5;
+  color: var(--tenue);
+}
+
+/* Insignias de estado */
+.estado-uso {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.12rem 0.48rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.estado-uso.si {
+  background: rgba(46, 107, 63, 0.13);
+  color: var(--ok);
+}
+.estado-uso.no {
+  background: rgba(138, 90, 0, 0.13);
+  color: var(--aviso);
+}
+
+/* Figuras APA en lámina (figure.lamina y .fig-fila) */
+figure.lamina {
+  margin: var(--e4) 0 var(--e5);
+  padding: 1rem 1rem 0.9rem;
+  background: #fff;
+  border: 1px solid var(--filete);
+  border-radius: var(--radio);
+  font-family: var(--f-ui);
+}
+
+figure.lamina figcaption {
+  margin-bottom: 0.65rem;
+  line-height: 1.4;
+}
+
+figure.lamina figcaption .num {
+  display: block;
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: var(--color-parte, var(--tinta));
+}
+
+figure.lamina figcaption .titulo {
+  font-style: italic;
+  font-size: 0.93rem;
+  color: var(--tinta);
+}
+
+figure.lamina img {
+  margin: 0 auto;
+  border-radius: 3px;
+}
+
+figure.lamina .nota {
+  margin: 0.65rem 0 0;
+  font-size: var(--fs-peq);
+  line-height: 1.5;
+  color: var(--tenue);
+}
+
+.fig-fila {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--e3);
+  margin: var(--e4) 0 var(--e5);
+}
+
+.fig-fila figure.lamina {
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .fig-fila {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Ecuaciones numeradas (.eq) */
+.eq {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.25rem 0;
+  padding: 0.45rem 0.65rem;
+  background: rgba(241, 238, 232, 0.42);
+  border-radius: var(--radio);
+}
+
+.eq .formula {
+  overflow-x: auto;
+  padding: 0.15rem 0;
+  text-align: center;
+}
+
+.eq .eq-num {
+  font-family: var(--f-ui);
+  font-size: 0.84rem;
+  color: var(--tenue);
+  white-space: nowrap;
+}
+
+/* Callouts (.callout) */
+.callout {
+  margin: var(--e4) 0;
+  padding: 0.95rem 1.15rem;
+  background: var(--papel);
+  border-left: 4px solid var(--acento);
+  border-radius: 0 var(--radio) var(--radio) 0;
+  font-family: var(--f-ui);
+  font-size: 0.92rem;
+  line-height: 1.58;
+}
+
+.callout .etq {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 0.3rem;
+}
+
+.callout[data-tipo="nota"]       { border-left-color: var(--m1); }
+.callout[data-tipo="nota"] .etq  { color: var(--m1); }
+.callout[data-tipo="supuesto"]       { border-left-color: var(--m3); }
+.callout[data-tipo="supuesto"] .etq  { color: var(--m3); }
+.callout[data-tipo="limitacion"]       { border-left-color: var(--aviso); }
+.callout[data-tipo="limitacion"] .etq  { color: var(--aviso); }
+.callout[data-tipo="decision"]       { border-left-color: var(--ok); }
+.callout[data-tipo="decision"] .etq  { color: var(--ok); }
+.callout[data-tipo="alerta"]       { border-left-color: var(--acento); }
+.callout[data-tipo="alerta"] .etq  { color: var(--acento); }
+
+/* Notas aclaratorias desplegables sin JS */
+.nota-toggle {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nota-ref {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  margin: 0 0.15rem;
+  padding: 0 0.25rem;
+  font-family: var(--f-ui);
+  font-size: 0.68rem;
+  font-weight: 700;
+  vertical-align: super;
+  color: var(--acento);
+  background: var(--papel);
+  border: 1px solid var(--filete);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.nota-margen {
+  display: none;
+  margin: 0.5rem 0 0.9rem;
+  padding: 0.65rem 0.9rem;
+  background: var(--papel);
+  border-left: 3px solid var(--acento);
+  border-radius: 0 4px 4px 0;
+  font-family: var(--f-ui);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--tenue);
+}
+
+.nota-margen .n {
+  font-weight: 700;
+  color: var(--acento);
+  margin-right: 0.4rem;
+}
+
+.nota-toggle:checked + .nota-margen {
+  display: block;
+}
+
+/* Tarjetas comparativas (.versus) */
+.versus {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14.5rem, 1fr));
+  gap: var(--e3);
+  margin: var(--e4) 0;
+  font-family: var(--f-ui);
+}
+
+.versus article {
+  background: var(--lamina);
+  border: 1px solid var(--filete);
+  border-top: 3px solid var(--color-parte, var(--acento));
+  border-radius: var(--radio);
+  padding: 1rem 1.05rem;
+  box-shadow: var(--sombra);
+}
+
+.versus h4 {
+  margin: 0 0 0.35rem;
+  color: var(--color-parte, var(--tinta));
+}
+
+.versus p {
+  font-size: 0.86rem;
+  color: var(--tenue);
+  line-height: 1.48;
+  margin-bottom: 0.75rem;
+}
+
+.versus dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.83rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.versus dt {
+  color: var(--tenue);
+}
+
+.versus dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--tinta);
+  text-align: right;
+}
+
+/* Flujo numerado (.pipeline) */
+ol.pipeline {
+  list-style: none;
+  counter-reset: paso;
+  padding: 0;
+  margin: var(--e4) 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+  gap: 0.75rem;
+  font-family: var(--f-ui);
+}
+
+ol.pipeline li {
+  counter-increment: paso;
+  position: relative;
+  margin: 0;
+  padding: 0.85rem 0.9rem 0.85rem;
+  background: var(--papel);
+  border: 1px solid var(--filete);
+  border-radius: var(--radio);
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--tenue);
+}
+
+ol.pipeline li::before {
+  content: "0" counter(paso);
+  display: block;
+  font-family: var(--f-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--color-parte, var(--acento));
+  margin-bottom: 0.25rem;
+}
+
+ol.pipeline li strong {
+  display: block;
+  color: var(--tinta);
+  margin-bottom: 0.2rem;
+}
+
+/* Tarjetas de Cacería de la alucinación */
+details.alucinacion {
+  margin: var(--e3) 0;
+  border: 1px solid var(--filete);
+  border-radius: var(--radio);
+  background: var(--lamina);
+  font-family: var(--f-ui);
+}
+
+details.alucinacion summary {
+  padding: 0.8rem 1rem;
+  font-weight: 600;
+  font-size: 0.94rem;
+  color: var(--tinta);
+  background: var(--papel);
+  border-radius: var(--radio);
+  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+details.alucinacion[open] summary {
+  border-bottom: 1px solid var(--filete);
+  border-radius: var(--radio) var(--radio) 0 0;
+}
+
+details.alucinacion .cat {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.14rem 0.52rem;
+  border-radius: 999px;
+  background: rgba(162, 76, 36, 0.12);
+  color: var(--m2);
+}
+
+details.alucinacion dl {
+  margin: 0;
+  padding: 1rem 1.1rem;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+details.alucinacion dt {
+  font-weight: 700;
+  color: var(--tenue);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 0.75rem;
+}
+
+details.alucinacion dt:first-child {
+  margin-top: 0;
+}
+
+details.alucinacion dd {
+  margin: 0.2rem 0 0;
+  color: var(--tinta);
+}
+
+details.alucinacion .evidencia-img {
+  margin-top: 0.6rem;
+  border: 1px solid var(--filete);
+  border-radius: 4px;
+}
+
+/* Botón copiar inyectado en <pre> */
+pre .copiar {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.55rem;
+  font-family: var(--f-ui);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #f3f1eb;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 4px;
+  padding: 0.22rem 0.55rem;
+  cursor: pointer;
+}
+pre .copiar:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* Enlaces cruzados y citas */
+a.xref {
+  font-family: var(--f-ui);
+  font-weight: 500;
+  font-size: 0.94em;
+  white-space: nowrap;
+}
+
+a.xref.rota,
+a.cita.rota {
+  color: var(--error);
+  font-weight: 700;
+}
+
+/* Referencias APA con sangría francesa */
+ol.referencias {
+  list-style: none;
+  padding: 0;
+  margin: var(--e3) 0 0;
+  font-size: 0.94rem;
+  line-height: 1.62;
+}
+
+ol.referencias li {
+  padding-left: 2rem;
+  text-indent: -2rem;
+  margin-bottom: 0.75rem;
+}
+
+ol.referencias li .retorno {
+  margin-left: 0.4rem;
+  font-family: var(--f-ui);
+  font-size: 0.82rem;
+  text-decoration: none;
+}
+
+/* Bloque pendiente temporal (se oculta al imprimir y se reemplaza por módulo) */
+.pendiente {
+  margin: var(--e3) 0;
+  padding: 0.85rem 1rem;
+  border: 1px dashed var(--filete);
+  border-radius: var(--radio);
+  background: rgba(241, 238, 232, 0.55);
+  font-family: var(--f-ui);
+  font-size: 0.86rem;
+  color: var(--tenue);
+}

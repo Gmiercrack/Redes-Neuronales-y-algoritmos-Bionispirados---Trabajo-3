@@ -1,0 +1,92 @@
+/* ==========================================================================
+   Reglas de exportación limpia a PDF (@media print)
+   ========================================================================== */
+@page {
+  margin: 2cm;
+}
+
+@media print {
+  body {
+    background: #fff !important;
+    color: #111 !important;
+    font-size: 11pt;
+    line-height: 1.55;
+  }
+
+  body::before,
+  .progreso,
+  .cabecera,
+  #indice,
+  .btn-indice,
+  .panel-indice,
+  .copiar,
+  .saltar,
+  .pendiente,
+  .fig-pendiente,
+  .wiki-barra,
+  .retorno {
+    display: none !important;
+  }
+
+  .portada,
+  .pagina,
+  .pie {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .pagina {
+    display: block;
+  }
+
+  .wiki-caja {
+    border: 0;
+    box-shadow: none;
+    background: #fff;
+  }
+
+  .reporte {
+    padding: 0;
+  }
+
+  h2, h3, h4 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  figure.lamina,
+  .tabla-paper,
+  .eq,
+  .callout,
+  .ficha,
+  .versus article,
+  details.alucinacion {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .nota-margen {
+    display: block !important;
+  }
+
+  details.alucinacion > :not(summary) {
+    display: block !important;
+  }
+
+  .tabla-paper .contenedor {
+    overflow: visible;
+  }
+
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.82em;
+    color: #555;
+    word-break: break-all;
+  }
+
+  a.cita::after,
+  a.xref::after {
+    content: none;
+  }
+}

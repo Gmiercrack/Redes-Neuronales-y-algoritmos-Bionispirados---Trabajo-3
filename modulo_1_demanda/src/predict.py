@@ -25,7 +25,7 @@ def _recursos(familia: str | None = None):
     if familia is None:
         sem = pd.read_csv(d / "semillas.csv")
         familia = sem.groupby("familia").val_loss.mean().idxmin()
-    ck = torch.load(d / "models" / f"{familia}.pt", weights_only=False)
+    ck = torch.load(d / "models" / f"{familia}.pt", map_location="cpu", weights_only=False)
     cr = ck["config"]
     prep = Preparador(cargar_series(cfg), cfg["particion"]["horizonte"])
     modelo = redes.construir(cr["tipo"], cr["ventana"], prep.H, len(prep.rutas), cr["unidades"], cr["capas"], cr["dropout"])

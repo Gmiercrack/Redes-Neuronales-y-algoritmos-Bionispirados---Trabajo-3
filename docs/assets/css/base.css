@@ -1,0 +1,178 @@
+/* ==========================================================================
+   Reset, tipografía base editorial, accesibilidad y textura sutil de papel
+   ========================================================================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--alto-cabecera) + 1.5rem);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--papel);
+  color: var(--tinta);
+  font-family: var(--f-cuerpo);
+  font-size: var(--fs-cuerpo);
+  line-height: 1.7;
+  text-rendering: optimizeLegibility;
+  position: relative;
+}
+
+/* Textura sutil de fibra de papel en SVG (sin bloquear interacciones) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+}
+
+/* Enlace de salto para teclado */
+.saltar {
+  position: fixed;
+  top: -100px;
+  left: 1rem;
+  z-index: 9999;
+  padding: 0.55rem 0.9rem;
+  background: var(--acento);
+  color: #fff;
+  font-family: var(--f-ui);
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  border-radius: var(--radio);
+  text-decoration: none;
+}
+.saltar:focus {
+  top: 0.75rem;
+}
+
+/* Foco visible accesible */
+:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 3px;
+}
+
+/* Tipografía de encabezados */
+h1, h2, h3, h4 {
+  color: var(--tinta);
+  line-height: 1.24;
+  margin: 0;
+}
+
+h1 {
+  font-family: var(--f-titulo);
+  font-size: var(--fs-h1);
+  font-weight: 600;
+  font-variation-settings: "SOFT" 50, "WONK" 1;
+  letter-spacing: -0.015em;
+}
+
+h2 {
+  font-family: var(--f-titulo);
+  font-size: var(--fs-h2);
+  font-weight: 600;
+  margin-top: var(--e5);
+  margin-bottom: var(--e3);
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-family: var(--f-titulo);
+  font-size: var(--fs-h3);
+  font-weight: 500;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+}
+
+h4 {
+  font-family: var(--f-ui);
+  font-size: var(--fs-h4);
+  font-weight: 600;
+  margin-top: var(--e4);
+  margin-bottom: var(--e2);
+}
+
+p {
+  margin: 0 0 1.05rem;
+}
+
+ul, ol {
+  margin: 0 0 1.1rem;
+  padding-left: 1.45rem;
+}
+
+li {
+  margin-bottom: 0.35rem;
+}
+
+a {
+  color: var(--acento);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+code {
+  font-family: var(--f-mono);
+  font-size: 0.86em;
+  background: var(--papel);
+  padding: 0.1em 0.35em;
+  border-radius: 3px;
+  border: 1px solid rgba(214, 210, 200, 0.7);
+}
+
+pre {
+  position: relative;
+  margin: var(--e4) 0;
+  padding: 1rem 1.15rem;
+  background: #232524;
+  color: #f3f1eb;
+  border-radius: var(--radio);
+  overflow-x: auto;
+  font-family: var(--f-mono);
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+pre code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+strong {
+  font-weight: 600;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--filete);
+  margin: var(--e5) 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

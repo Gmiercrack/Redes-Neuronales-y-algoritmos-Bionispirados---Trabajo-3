@@ -100,12 +100,12 @@ def fig_concentracion(ctx, d):
 
 def fig_embeddings(ctx, d):
     from sklearn.manifold import TSNE
-    ck = torch.load(d / "models" / "dos_torres.pt", weights_only=False)
+    ck = torch.load(d / "models" / "dos_torres.pt", map_location="cpu", weights_only=False)
     cr = ck["config"]
     m = modelos.DosTorres(ctx.n_u, ctx.n_i, ctx.Xu, ctx.Xd, cr["embedding_dim"], cr["ocultas"], cr["dropout"], cr["usar_id"])
     m.load_state_dict(ck["estado"]); m.eval()
     mf = modelos.MF(ctx.n_u, ctx.n_i, ctx.cfg["mf"]["embedding_dim"])
-    mf.load_state_dict(torch.load(d / "models" / "mf_bpr.pt"))
+    mf.load_state_dict(torch.load(d / "models" / "mf_bpr.pt", map_location="cpu", weights_only=True))
     with torch.no_grad():
         embs = {f"Dos torres ({'ID + contenido' if cr['usar_id'] else 'solo contenido'})": m.emb_items().numpy(), "MF-BPR (solo ID)": mf.emb_items().numpy()}
     tipos = ctx.dest.Type.to_numpy()
@@ -140,7 +140,55 @@ def fig_busqueda_curvas(ctx, d):
     return guardar_figura(fig, d / "figures", "fig_m3_06_busqueda_curvas")
 
 
+def fig_arquitectura(ctx, d):
+    m = json.loads((d / "mejor_config.json").read_text())
+    dim, h, drop, usar_id = int(m["embedding_dim"]), int(m["ocultas"]), float(m["dropout"]), bool(m["usar_id"])
+    du_c, di_c = int(ctx.Xu.shape[1]), int(ctx.Xd.shape[1])
+    du = du_c + (dim if usar_id else 0)
+    di = di_c + (dim if usar_id else 0)
+    p_eu = ctx.n_u * dim if usar_id else 0
+    p_ei = ctx.n_i * dim if usar_id else 0
+    p_tu = du * h + h + h * dim + dim
+    p_ti = di * h + h + h * dim + dim
+    total = int(m["n_parametros"])
+
+    fig, ax = plt.subplots(figsize=(10.5, 5.6))
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+
+    def caja(x, y, txt, fc="#eaf2f8"):
+        ax.text(x, y, txt, ha="center", va="center", fontsize=8.8,
+                bbox=dict(boxstyle="round,pad=0.45", fc=fc, ec="#5d6d7e", lw=1.0))
+
+    def flecha(x0, y0, x1, y1):
+        ax.annotate("", (x1, y1), (x0, y0), arrowprops=dict(arrowstyle="->", color="#424949", lw=1.1))
+
+    # Torre Usuario (izquierda, x = 0.25)
+    caja(0.25, 0.87, f"Entrada Usuario\nID u (1..{ctx.n_u}) -> Embedding ({dim})\n+ Contenido x_u ({du_c}: pref., género, familia)\nConcat -> {du} dims", "#fdebd0")
+    caja(0.25, 0.65, f"Torre Usuario — Capa 1\nLinear({du} -> {h}) + ReLU + Dropout({drop})")
+    caja(0.25, 0.45, f"Torre Usuario — Proyección\nLinear({h} -> {dim})  [sin activación]\nVector e_u ∈ R^{dim}  ({p_eu + p_tu:,} params)".replace(",", "."))
+
+    # Torre Destino (derecha, x = 0.75)
+    caja(0.75, 0.87, f"Entrada Destino\nID i (1..{ctx.n_i}) -> Embedding ({dim})\n+ Contenido x_i ({di_c}: tipo, estado, temp., pop.)\nConcat -> {di} dims", "#fdebd0")
+    caja(0.75, 0.65, f"Torre Destino — Capa 1\nLinear({di} -> {h}) + ReLU + Dropout({drop})")
+    caja(0.75, 0.45, f"Torre Destino — Proyección\nLinear({h} -> {dim})  [sin activación]\nVector e_i ∈ R^{dim}  ({p_ei + p_ti:,} params)".replace(",", "."))
+
+    # Convergencia (centro, x = 0.50)
+    caja(0.50, 0.24, f"Producto punto:  s(u, i) = e_u · e_i  (escalar)\nPérdida: {m['perdida'].upper()} con k={int(m['negativos'])} negativo(s) aleatorio(s)  |  Optimizador: AdamW (lr={m['lr']})", "#e8f8f5")
+    caja(0.50, 0.08, f"Total parámetros entrenables: {total:,}  (Embeddings ID: {p_eu + p_ei:,} | MLPs: {p_tu + p_ti:,})".replace(",", "."), "#f4ecf7")
+
+    for x in (0.25, 0.75):
+        flecha(x, 0.77, x, 0.71)
+        flecha(x, 0.59, x, 0.52)
+    flecha(0.25, 0.37, 0.43, 0.29)
+    flecha(0.75, 0.37, 0.57, 0.29)
+
+    ax.set_title("Arquitectura Dos Torres con contenido (Módulo 3 — configuración ganadora)", fontsize=11.5, pad=8)
+    fig.tight_layout()
+    return guardar_figura(fig, d / "figures", "fig_m3_07_arquitectura")
+
+
 def generar_todas(ctx):
     d = ctx.dir
-    for f in (fig_cola_larga, fig_metricas_k, fig_semillas, fig_concentracion, fig_embeddings, fig_busqueda_curvas):
+    for f in (fig_cola_larga, fig_metricas_k, fig_semillas, fig_concentracion,
+              fig_embeddings, fig_busqueda_curvas, fig_arquitectura):
         print(f(ctx, d))

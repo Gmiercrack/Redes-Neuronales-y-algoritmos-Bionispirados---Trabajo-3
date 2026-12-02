@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Reporte técnico reproducible del Trabajo 3: redes neuronales para pronóstico de demanda y planeación de flota, clasificación de conducción distractiva y recomendación de destinos de viaje.">
+  <title>Trabajo 3 · Sistema inteligente con redes neuronales para transporte intermunicipal</title>
+
+  <!-- Fuentes editoriales y KaTeX -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+
+  <!-- CSS modular en orden estricto de cascada -->
+  <link rel="stylesheet" href="assets/css/paletas.css">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/print.css" media="print">
+
+  <!-- Scripts diferidos (orden: KaTeX -> numeración -> índice -> citas -> main) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="assets/js/numeracion.js"></script>
+  <script defer src="assets/js/indice.js"></script>
+  <script defer src="assets/js/citas.js"></script>
+  <script defer src="assets/js/main.js"></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <div class="progreso" aria-hidden="true"></div>
+
+  <header class="cabecera">
+    <div class="cabecera__inner">
+      <a class="marca" href="#inicio">Trabajo 3 · Redes Neuronales</a>
+      <nav aria-label="Principal">
+        <a class="secundario" href="#referencias">Referencias</a>
+        <!-- TODO: Reemplazar href por la URL definitiva de la aplicación web desplegada (Streamlit Cloud / HF Spaces) -->
+        <a class="secundario" id="enlace-aplicacion-top" href="https://PENDIENTE-URL-APLICACION.streamlit.app"
+           target="_blank" rel="noopener noreferrer">Aplicación web ↗</a>
+        <a class="secundario" href="#reproducibilidad">Videos</a>
+        <a class="secundario" href="https://github.com/Gmiercrack/Redes-Neuronales-y-algoritmos-Bionispirados---Trabajo-3"
+           target="_blank" rel="noopener noreferrer">Repositorio</a>
+        <button class="btn-indice" id="abrir-indice" type="button">Índice</button>
+      </nav>
+    </div>
+  </header>
+
+  <dialog class="panel-indice" id="panel-indice" closedby="any" aria-labelledby="panel-indice-titulo">
+    <div class="panel-indice__cab">
+      <h1 id="panel-indice-titulo">Índice del reporte</h1>
+      <form method="dialog">
+        <button class="cerrar" type="submit" autofocus>Cerrar</button>
+      </form>
+    </div>
+    <div class="contenido"></div>
+  </dialog>
+
+  <header class="portada" id="inicio">
+    <div class="portada__grid">
+      <div class="portada__principal">
+        <p class="antetitulo">Redes Neuronales y Algoritmos Bioinspirados · Semestre 2026-02</p>
+        <h1>Sistema inteligente integrado para pronóstico de demanda, seguridad vial y recomendación en transporte intermunicipal</h1>
+        <p class="bajada">Evaluación empírica bajo comparación justa (30 semillas) de arquitecturas neuronales frente a modelos de referencia en series de tiempo, visión por computador y sistemas de recomendación, con traducción directa a decisiones operativas.</p>
+      </div>
+      <aside class="portada__meta" aria-label="Autores e información académica">
+        <p class="autores">Gian Carlo Mier Estrada<br>Nestor Enrique Mendoza Rueda</p>
+        <p class="meta">Universidad Nacional de Colombia · Sede Medellín<br>Facultad de Minas · Dpto. de Ciencias de la Computación y de la Decisión<br>Docente: Juan David Ospina Arango<br>Monitor: Andrés Mauricio Zapata Rincón</p>
+      </aside>
+    </div>
+  </header>
+
+  <div class="pagina">
+    <nav class="indice" id="indice" aria-label="Índice del reporte">
+      <h2>Contenido</h2>
+    </nav>
+
+    <main id="contenido" class="wiki-caja">
+      <div class="wiki-barra">
+        <span><strong>Reporte técnico reproducible</strong> · Trabajo 3 · Módulos 1, 2 y 3</span>
+        <span>UNAL Medellín · 2026-02</span>
+      </div>
+
+      <article class="reporte">
+
+        <!-- ================================================================
+             RESUMEN EJECUTIVO
+             ================================================================ -->
+        <section id="resumen">
+          <h2 class="sin-num">Resumen</h2>
+          <p class="capitular">Una empresa de transporte intermunicipal de pasajeros en Colombia enfrenta tres decisiones críticas con distinta estructura de datos y distinto valor económico: anticipar cuántos pasajeros viajarán en cada ruta durante los próximos 30 días para programar flota y conductores, detectar comportamientos distractivos del conductor mediante cámaras en cabina con un balance calibrado entre seguridad y fatiga de alertas, y recomendar destinos internacionales a sus clientes a partir del historial y las preferencias declaradas. En este reporte diseñamos, auditamos y comparamos tres módulos de redes neuronales frente a modelos de referencia clásicos bajo condiciones equivalentes: idéntico preprocesamiento y particiones libres de fuga, presupuesto de búsqueda explícito (12 configuraciones por familia), conteo exacto de parámetros entrenables y evaluación sobre 30 semillas independientes.</p>
+
+          <p>El hallazgo transversal más importante confirma la premisa central del trabajo: <strong>las redes neuronales no ganan por decreto</strong>. Aportan un salto cualitativo cuando el problema requiere aprender representaciones visuales de alta dimensión (Módulo 2), ofrecen ventajas específicas en calibración probabilística de cuantiles y operación asimétrica aunque en error puntual medio no superen individualmente a un modelo estadístico clásico (Módulo 1), y resultan indistinguibles del azar cuando la fuente de datos carece de señal real por ser sintética (Módulo 3).</p>
+
+          <div class="versus">
+            <article style="--color-parte: var(--m1)">
+              <h4>Módulo 1 · Demanda y flota</h4>
+              <p>MLP y GRU globales con pérdida cuasi-Poisson + P90 frente a Ingenuo estacional y SARIMA en 5 rutas colombianas.</p>
+              <dl>
+                <dt>Mejor red (30 sem.)</dt><dd>MLP (86 204 params)</dd>
+                <dt>MAE / MASE red</dt><dd>331,6 / 0,906</dd>
+                <dt>MAE / MASE SARIMA</dt><dd>320,8 / 0,875</dd>
+                <dt>Pérdida pinball P90</dt><dd>77,1 vs. 191,5</dd>
+              </dl>
+            </article>
+            <article style="--color-parte: var(--m2)">
+              <h4>Módulo 2 · Seguridad vial</h4>
+              <p>CNN propia y MobileNetV2 con ajuste fino frente a regresión logística congelada bajo partición anti-fuga verificada.</p>
+              <dl>
+                <dt>Mejor red (30 sem.)</dt><dd>MobileNetV2 (1,81 M)</dd>
+                <dt>F1 macro red</dt><dd>0,7397 ± 0,0566</dd>
+                <dt>F1 macro LogReg</dt><dd>0,4826</dd>
+                <dt>F1 alerta (u = 0,40)</dt><dd>0,931 (42,3 FA/1 000)</dd>
+              </dl>
+            </article>
+            <article style="--color-parte: var(--m3)">
+              <h4>Módulo 3 · Recomendación</h4>
+              <p>Modelo de Dos Torres con contenido frente a Aleatorio, Popularidad, Contenido y MF-BPR sobre datos de Kaggle.</p>
+              <dl>
+                <dt>Red final (30 sem.)</dt><dd>Dos Torres (73 888)</dd>
+                <dt>NDCG@10 red</dt><dd>0,0049 ± 0,0027</dd>
+                <dt>NDCG@10 aleatorio</dt><dd>0,0032 ± 0,0026</dd>
+                <dt>Valor p (vs. azar)</dt><dd>0,267 (sin señal)</dd>
+              </dl>
+            </article>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             SECCIÓN 1: FUNDAMENTACIÓN MATEMÁTICA COMÚN
+             ================================================================ -->
+        <section id="fundamentacion-comun">
+          <h2>Fundamentación matemática común</h2>
+          <p class="antetitulo">Marco teórico compartido por los tres módulos · Separado de los datos particulares</p>
+
+          <p>Antes de abordar los datos, las arquitecturas especializadas y las decisiones de negocio de cada módulo, esta sección establece la formulación matemática común a todas las redes neuronales entrenadas en el proyecto: el modelo de neurona artificial, las funciones de activación empleadas, el algoritmo de retropropagación (<em>backpropagation</em>), la regla de actualización del optimizador y los mecanismos de regularización (<a class="cita" href="#ref-goodfellow2016">Goodfellow et al., 2016</a>). Las ecuaciones específicas de cada familia (GRU, pérdida de Poisson y cuantílica, convolución, Grad-CAM, factorización de matrices y Dos Torres) se desarrollan dentro de su módulo correspondiente.</p>
+
+          <h3 id="sec-neurona">Neurona artificial y composición por capas</h3>
+          <p>Una neurona artificial recibe un vector de entrada \(\mathbf{x} \in \mathbb{R}^{d}\), aplica una transformación afín parametrizada por un vector de pesos \(\mathbf{w} \in \mathbb{R}^{d}\) y un sesgo escalar \(b \in \mathbb{R}\), y evalúa una función de activación no lineal \(\phi: \mathbb{R} \to \mathbb{R}\):</p>
+
+          <div class="eq" id="eq-neurona">
+            <div class="formula">\[ z = \mathbf{w}^{\top}\mathbf{x} + b, \qquad a = \phi(z). \]</div>
+            <span class="eq-num"></span>
+          </div>
+
+          <p>Al apilar \(L\) capas completamente conectadas donde la capa \(\ell \in \{1, \dots, L\}\) posee \(m_{\ell}\) unidades, matriz de pesos \(\mathbf{W}^{(\ell)} \in \mathbb{R}^{m_{\ell} \times m_{\ell-1}}\) y vector de sesgos \(\mathbf{b}^{(\ell)} \in \mathbb{R}^{m_{\ell}}\), la propagación hacia adelante (<em>forward pass</em>) a partir de \(\mathbf{h}^{(0)} = \mathbf{x}\) queda dada por <a class="xref" href="#eq-capas"></a>:</p>
+
+          <div class="eq" id="eq-capas">
+            <div class="formula">\[ \mathbf{z}^{(\ell)} = \mathbf{W}^{(\ell)} \mathbf{h}^{(\ell-1)} + \mathbf{b}^{(\ell)}, \qquad \mathbf{h}^{(\ell)} = \phi_{\ell}\!\left(\mathbf{z}^{(\ell)}\right), \qquad \ell = 1, \dots, L. \]</div>
+            <span class="eq-num"></span>
+          </div>
+
+          <p>Sin una no linealidad \(\phi_{\ell}\) entre capas, cualquier composición de transformaciones afines colapsaría en una única transformación lineal \(\tilde{\mathbf{W}}\mathbf{x} + \tilde{\mathbf{b}}\), limitando la capacidad representacional de la red a relaciones lineales (<a class="cita" href="#ref-goodfellow2016">Goodfellow et al., 2016</a>).</p>
+
+          <h3 id="sec-activaciones">Funciones de activación empleadas</h3>
+          <p>A lo largo de los tres módulos se emplean seis funciones de activación, elegidas según la geometría del gradiente en capas ocultas y las restricciones físicas o probabilísticas de cada salida. Sus definiciones formales aparecen en <a class="xref" href="#eq-activaciones"></a> y su papel por módulo se resume en la <a class="xref" href="#tab-activaciones"></a>.</p>
+
+          <div class="eq" id="eq-activaciones">
+            <div class="formula">\[
+              \begin{aligned}
+                \operatorname{ReLU}(z) &= \max(0, z), &
+                \operatorname{ReLU6}(z) &= \min\!\bigl(\max(0, z),\, 6\bigr), \\
+                \sigma(z) &= \frac{1}{1 + e^{-z}}, &
+                \tanh(z) &= \frac{e^{z} - e^{-z}}{e^{z} + e^{-z}}, \\
+                \operatorname{softplus}(z) &= \ln\!\left(1 + e^{z}\right), &
+                \operatorname{softmax}(\mathbf{z})_c &= \frac{e^{z_c}}{\sum_{j=1}^{C} e^{z_j}}.
+              \end{aligned}
+            \]</div>
+            <span class="eq-num"></span>
+          </div>
+
+          <div class="tabla-paper" id="tab-activaciones">
+            <div class="titulo-tabla">
+              <span class="num"></span>
+              <span class="titulo">Funciones de activación utilizadas en el sistema integrado, rango y función en cada módulo</span>
+            </div>
+            <div class="contenedor" role="region" tabindex="0" aria-label="Funciones de activación utilizadas">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Activación</th>
+                    <th scope="col">Rango</th>
+                    <th scope="col" class="txt">Derivada / propiedad clave</th>
+                    <th scope="col" class="txt">Uso en el proyecto</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">ReLU</th>
+                    <td>\([0, +\infty)\)</td>
+                    <td class="txt">Gradiente constante \(1\) para \(z &gt; 0\); mitiga el desvanecimiento del gradiente.</td>
+                    <td class="txt">Capas ocultas del MLP/GRU (M1), CNN propia (M2) y Dos Torres (M3).</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">ReLU6</th>
+                    <td>\([0, 6]\)</td>
+                    <td class="txt">Acota activaciones superiores para estabilidad numérica en bloques separables.</td>
+                    <td class="txt">Bloques invertidos residuales de <code>MobileNetV2</code> (M2).</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Sigmoide \(\sigma\)</th>
+                    <td>\((0, 1)\)</td>
+                    <td class="txt">\(\sigma'(z) = \sigma(z)(1-\sigma(z))\); interpreta salidas como compuertas o probabilidades binarias.</td>
+                    <td class="txt">Compuertas de actualización y reinicio en GRU (M1); probabilidad en BCE/BPR (M3).</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Tangente hiperbólica</th>
+                    <td>\((-1, 1)\)</td>
+                    <td class="txt">\(\tanh'(z) = 1 - \tanh^2(z)\); salida centrada en cero para estados candidatos.</td>
+                    <td class="txt">Estado candidato \(\tilde{\mathbf{h}}_t\) de las celdas GRU (M1).</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Softplus</th>
+                    <td>\((0, +\infty)\)</td>
+                    <td class="txt">Aproximación suave de ReLU con derivada \(\sigma(z) &gt; 0\); garantiza positividad estricta.</td>
+                    <td class="txt">Salidas positivas de demanda esperada \(\hat{\mu} &gt; 0\) y margen no negativo de \(P_{90}\) (M1).</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Softmax</th>
+                    <td>\((0, 1)^C,\; \sum = 1\)</td>
+                    <td class="txt">Normaliza <em>logits</em> en una distribución categórica sobre \(C\) clases excluyentes.</td>
+                    <td class="txt">Distribución de probabilidades sobre las 5 clases de conducción (M2).</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="nota"><em>Nota.</em> En la salida de puntuación de Dos Torres (M3) el producto punto \(s(u,i)=\mathbf{e}_u^{\top}\mathbf{e}_i\) se deja lineal y la sigmoide \(\sigma\) entra de forma numéricamente estable dentro de <code>F.logsigmoid</code>.</p>
+          </div>
+
+          <h3 id="sec-backprop">Retropropagación (<em>backpropagation</em>) y optimizador AdamW</h3>
+          <p>Sea \(\mathcal{L}(\boldsymbol{\theta}) = \frac{1}{|\mathcal{B}|}\sum_{i \in \mathcal{B}} \ell(f_{\boldsymbol{\theta}}(\mathbf{x}_i), y_i)\) la pérdida empírica sobre un minilote \(\mathcal{B}\), donde \(\boldsymbol{\theta}\) agrupa todos los pesos y sesgos de la red. El algoritmo de retropropagación calcula eficientemente el gradiente \(\nabla_{\boldsymbol{\theta}} \mathcal{L}\) aplicando la regla de la cadena desde la salida hacia la entrada (<a class="cita" href="#ref-goodfellow2016">Goodfellow et al., 2016</a>). Definiendo el error local de la capa \(\ell\) como \(\boldsymbol{\delta}^{(\ell)} = \partial \mathcal{L} / \partial \mathbf{z}^{(\ell)}\), la recursión hacia atrás sigue <a class="xref" href="#eq-backprop"></a>:</p>
+
+          <div class="eq" id="eq-backprop">
+            <div class="formula">\[
+              \boldsymbol{\delta}^{(\ell)} = \left(\left(\mathbf{W}^{(\ell+1)}\right)^{\top}\boldsymbol{\delta}^{(\ell+1)}\right) \odot \phi'_{\ell}\!\left(\mathbf{z}^{(\ell)}\right), \qquad
+              \frac{\partial \mathcal{L}}{\partial \mathbf{W}^{(\ell)}} = \boldsymbol{\delta}^{(\ell)} \left(\mathbf{h}^{(\ell-1)}\right)^{\top}, \qquad
+              \frac{\partial \mathcal{L}}{\partial \mathbf{b}^{(\ell)}} = \boldsymbol{\delta}^{(\ell)},
+            \]</div>
+            <span class="eq-num"></span>
+          </div>
+
+          <p>donde \(\odot\) denota el producto elemento a elemento (Hadamard). En redes recurrentes (GRU) la misma regla se despliega a lo largo del tiempo (<em>backpropagation through time</em>), y en capas convolucionales las derivadas suman las contribuciones sobre todos los desplazamientos espaciales del filtro compartido.</p>
+
+          <p>Los tres módulos entrenan sus redes neuronales con el optimizador <strong>AdamW</strong> (<a class="cita" href="#ref-loshchilov2019">Loshchilov &amp; Hutter, 2019</a>), que combina las estimaciones adaptativas de primer y segundo momento del gradiente introducidas por Adam (<a class="cita" href="#ref-kingma2015">Kingma &amp; Ba, 2015</a>) con un decaimiento de pesos <em>desacoplado</em> del paso adaptativo. Dado el gradiente \(\mathbf{g}_t = \nabla_{\boldsymbol{\theta}} \mathcal{L}(\boldsymbol{\theta}_{t-1})\) en la iteración \(t\), tasas de decaimiento exponencial \(\beta_1 = 0{,}9\) y \(\beta_2 = 0{,}999\), estabilidad \(\epsilon = 10^{-8}\), tasa de aprendizaje \(\eta_t\) y coeficiente de regularización \(\lambda \ge 0\), la actualización cumple <a class="xref" href="#eq-adamw"></a>:</p>
+
+          <div class="eq" id="eq-adamw">
+            <div class="formula">\[
+              \begin{aligned}
+                \mathbf{m}_t &= \beta_1 \mathbf{m}_{t-1} + (1 - \beta_1)\mathbf{g}_t, &
+                \hat{\mathbf{m}}_t &= \frac{\mathbf{m}_t}{1 - \beta_1^t}, \\
+                \mathbf{v}_t &= \beta_2 \mathbf{v}_{t-1} + (1 - \beta_2)\mathbf{g}_t \odot \mathbf{g}_t, &
+                \hat{\mathbf{v}}_t &= \frac{\mathbf{v}_t}{1 - \beta_2^t}, \\
+                \boldsymbol{\theta}_t &= \boldsymbol{\theta}_{t-1} - \eta_t \left(\frac{\hat{\mathbf{m}}_t}{\sqrt{\hat{\mathbf{v}}_t} + \epsilon} + \lambda \boldsymbol{\theta}_{t-1}\right).
+              \end{aligned}
+            \]</div>
+            <span class="eq-num"></span>
+          </div>
+
+          <p>A diferencia de añadir \(\frac{\lambda}{2}\|\boldsymbol{\theta}\|_2^2\) directamente a la pérdida en Adam (donde la penalización se distorsiona al dividirse por \(\sqrt{\hat{\mathbf{v}}_t}\)), desacoplar el término \(-\eta_t \lambda \boldsymbol{\theta}_{t-1}\) restaura una contracción proporcional y homogénea de los pesos, mejorando la generalización bajo tasas de aprendizaje programadas como el recocido coseno utilizado en el Módulo 2 (<a class="cita" href="#ref-loshchilov2019">Loshchilov &amp; Hutter, 2019</a>).</p>
+
+          <h3 id="sec-regularizacion">Técnicas de regularización</h3>
+          <p>Para controlar el sobreajuste y cuantificar el impacto de cada decisión sobre el error fuera de muestra, el sistema combina cinco mecanismos de regularización:</p>
+
+          <ul>
+            <li><strong>Decaimiento de pesos desacoplado (<em>weight decay</em>):</strong> penaliza magnitudes grandes en \(\boldsymbol{\theta}\) mediante el factor multiplicativo \((1 - \eta_t \lambda)\) de <a class="xref" href="#eq-adamw"></a>, equivalente en descenso por gradiente estándar a una regularización \(L_2\) (\(\frac{\lambda}{2}\|\boldsymbol{\theta}\|_2^2\)).</li>
+            <li><strong><em>Dropout</em> invertido (<a class="cita" href="#ref-srivastava2014">Srivastava et al., 2014</a>):</strong> durante el entrenamiento, cada neurona de una capa con tasa \(p \in [0, 1)\) se anula de manera independiente según una máscara de Bernoulli y las unidades activas se reescalan por \((1-p)^{-1}\) para preservar el valor esperado en inferencia sin modificar la red al evaluar:</li>
+          </ul>
+
+          <div class="eq" id="eq-dropout">
+            <div class="formula">\[
+              \mathbf{r}^{(\ell)} \sim \operatorname{Bernoulli}(1 - p), \qquad
+              \tilde{\mathbf{h}}^{(\ell)}_{\text{ent}} = \frac{\mathbf{r}^{(\ell)} \odot \mathbf{h}^{(\ell)}}{1 - p}, \qquad
+              \tilde{\mathbf{h}}^{(\ell)}_{\text{eval}} = \mathbf{h}^{(\ell)}.
+            \]</div>
+            <span class="eq-num"></span>
+          </div>
+
+          <ul>
+            <li><strong>Normalización por lotes (<em>Batch Normalization</em>, <a class="cita" href="#ref-ioffe2015">Ioffe &amp; Szegedy, 2015</a>):</strong> empleada en la CNN propia y en <code>MobileNetV2</code> (Módulo 2). Para un canal o característica \(z\) sobre un minilote \(\mathcal{B}\) de tamaño \(m\), normaliza con la media \(\mu_{\mathcal{B}}\) y varianza \(\sigma_{\mathcal{B}}^2\) del lote y aplica escala \(\gamma\) y desplazamiento \(\beta\) aprendibles; en inferencia usa medias móviles acumuladas:</li>
+          </ul>
+
+          <div class="eq" id="eq-batchnorm">
+            <div class="formula">\[
+              \mu_{\mathcal{B}} = \frac{1}{m}\sum_{i=1}^{m} z_i, \qquad
+              \sigma_{\mathcal{B}}^2 = \frac{1}{m}\sum_{i=1}^{m}(z_i - \mu_{\mathcal{B}})^2, \qquad
+              \hat{z}_i = \frac{z_i - \mu_{\mathcal{B}}}{\sqrt{\sigma_{\mathcal{B}}^2 + \varepsilon}}, \qquad
+              y_i = \gamma \hat{z}_i + \beta.
+            \]</div>
+            <span class="eq-num"></span>
+          </div>
+
+          <ul>
+            <li><strong>Aumento de datos (<em>data augmentation</em>):</strong> en el Módulo 2 aplica transformaciones estocásticas que preservan la etiqueta (pequeñas rotaciones, traslaciones, escalado y variación fotométrica de brillo/contraste, excluyendo explícitamente el volteo horizontal para respetar la asimetría cabina-volante), reduciendo la varianza frente a condiciones de iluminación y encuadre.</li>
+            <li><strong>Parada temprana (<em>early stopping</em>):</strong> monitoriza la métrica objetivo en validación al cierre de cada época (pérdida de validación en M1, <code>val_f1_macro</code> en M2 y <code>val_ndcg@10</code> en M3), conserva el mejor estado de pesos \(\boldsymbol{\theta}^{*}\) y detiene el entrenamiento tras \(P\) épocas consecutivas sin mejora, actuando como regularización implícita sobre el número efectivo de iteraciones (<a class="cita" href="#ref-goodfellow2016">Goodfellow et al., 2016</a>).</li>
+          </ul>
+        </section>
+
+        <!-- ================================================================
+             MÓDULO 1 — PRONÓSTICO DE DEMANDA Y PLANEACIÓN DE LA OPERACIÓN
+             ================================================================ -->
+        <section id="modulo-1" data-parte="m1">
+          <h2>Módulo 1: Pronóstico de demanda y planeación de la operación</h2>
+          <p class="antetitulo">Series de tiempo · SuperTransporte, DIVIPOLA y dimensionamiento de flota</p>
+
+          <h3 id="m1-caso-uso">Caso de uso y restricción temporal</h3>
+          <p>El pronóstico está dirigido a la <strong>Dirección de Operaciones y Programación de Flota</strong> de una empresa de transporte intermunicipal de pasajeros en Colombia. Su propósito es decidir, con <strong>30 días de anticipación</strong>, cuántos despachos diarios programar por ruta, cuántos vehículos asignar por corredor y cuántos conductores de nómina y de refuerzo contratar para el mes siguiente. Un pronóstico por debajo de la demanda real deja pasajeros represados en terminal y erosiona la participación de mercado; un pronóstico sistemáticamente inflado genera vehículos y conductores ociosos con altos costos fijos.</p>
+
+          <aside class="callout" data-tipo="decision">
+            <strong class="etq">Regla estricta de causalidad (horizonte de 30 días)</strong>
+            Para producir el pronóstico del bloque \([t+1,\, t+30]\) desde el origen \(t\), ningún modelo puede consultar información desconocida en la fecha \(t\). Todas las entradas se restringen exclusivamente a la historia de pasajeros observada hasta \(t\) y a variables de calendario deterministas (día de la semana, festivos legales, puentes, Semana Santa y fin de año), conocidas con años de antelación.
+          </aside>
+
+          <h3 id="m1-datos">Datos, codificación DIVIPOLA e inconsistencias detectadas</h3>
+          <p>Se utilizó el conjunto oficial <em>Operación de pasajeros y despacho de vehículos en la modalidad de transporte de pasajeros por carretera</em> publicado por la Superintendencia de Transporte en el portal de datos abiertos de Colombia (<a class="cita" href="#ref-supertransporte2024">Superintendencia de Transporte, 2024</a>, identificador <code>eh75-8ah6</code>, con aproximadamente 49 millones de registros a nivel nacional). Los códigos municipales de cinco dígitos corresponden a la nomenclatura oficial <strong>DIVIPOLA</strong> del Departamento Administrativo Nacional de Estadística (<a class="cita" href="#ref-dane2024">DANE, 2024</a>): Medellín (<code>05001</code>), Rionegro (<code>05615</code>), Bogotá D.C. (<code>11001</code>), Villavicencio (<code>50001</code>), Armenia (<code>63001</code>) y Pereira (<code>66001</code>).</p>
+
+          <div class="ficha">
+            <header>Ficha técnica del Módulo 1 y diccionario de variables relevantes</header>
+            <dl>
+              <dt>Fuente primaria</dt>
+              <dd>Superintendencia de Transporte — <code>datos.gov.co/resource/eh75-8ah6</code>; filtro <code>tipo_despacho = 'ORIGEN'</code>.</dd>
+              <dt>Variables del diccionario</dt>
+              <dd><code>fecha_despacho</code> (fecha y hora del despacho), <code>municipio_origen_ruta</code> y <code>municipio_destino_ruta</code> (código DIVIPOLA), <code>tipo_despacho</code> (<code>ORIGEN</code> vs. <code>TRANSITO</code>), <code>clase_vehiculo</code> (<code>AUTOMOVIL</code>, <code>CAMIONETA</code>, <code>MICROBUS</code>, <code>BUSETA</code>, <code>BUS</code>), <code>despachos</code> (conteo de salidas) y <code>pasajeros</code> (pasajeros embarcados en terminal).</dd>
+              <dt>Registros y periodo</dt>
+              <dd>1 348 547 registros crudos de origen agregados en 5 series diarias entre el 30 de diciembre de 2020 y el 7 de abril de 2026 (1 915 a 1 924 días calendario por serie).</dd>
+              <dt>Artefactos offline</dt>
+              <dd><code>modulo_1_demanda/data/processed/series_ruta_dia.parquet</code>, <code>registros_rutas.parquet</code>, <code>data/external/divipola.csv</code> y <code>festivos_colombia.csv</code>.</dd>
+            </dl>
+          </div>
+
+          <p>Al contrastar el diccionario de datos contra la descarga real aparecieron cuatro inconsistencias operativas que condicionaron la construcción de las series (<a class="xref" href="#tab-m1-rutas"></a>):</p>
+          <ol>
+            <li><strong>Sentido de regreso ausente (<code>05615→05001</code>):</strong> aunque se consultaron los tres corredores bidireccionales (seis series esperadas), la API no registra despachos de <code>ORIGEN</code> para Rionegro → Medellín, probablemente por ausencia de terminal habilitada que reporte a la plataforma. El modelado trabaja con las 5 series observadas y el dimensionamiento asume simetría de regreso en ese corredor.</li>
+            <li><strong>Hueco masivo en 2024 y diciembre de 2025:</strong> el conjunto nacional cae drásticamente en 2024 (apenas 106 498 filas en todo el país, con 0 a 7 filas en nuestras rutas) y falta por completo diciembre de 2025. Para evitar fabricar demanda inexistente, solo se imputan estacionalmente (mismo día de la semana anterior) huecos de hasta 7 días (<code>max_hueco_imputable = 7</code>); los bloques mayores quedan marcados en <code>hueco_largo</code> (<code>NaN</code>) y se excluyen del entrenamiento y la evaluación. Los días con menos del 10 % de los registros habituales (<code>min_frac_registros = 0,1</code>) también se tratan como faltantes.</li>
+            <li><strong>Despachos con cero pasajeros y sobreocupación:</strong> se identificaron 62 221 despachos vacíos (especialmente en Bogotá–Villavicencio y Villavicencio–Bogotá) y 1 registro con sobreocupación (&gt; 60 pasajeros por despacho). Los registros de <code>TRANSITO</code> se excluyen para evitar doble conteo de despachos intermedios.</li>
+            <li><strong>Días anómalos conservados:</strong> se marcaron entre 8 y 112 días por ruta con puntaje <em>z</em> robusto superior a 4,0, pero <em>no se eliminaron</em> porque muchos corresponden a picos genuinos de puentes festivos y Semana Santa.</li>
+          </ol>
+
+          <div class="tabla-paper" id="tab-m1-rutas" style="--color-parte: var(--m1)">
+            <div class="titulo-tabla">
+              <span class="num"></span>
+              <span class="titulo">Resumen de las cinco series diarias construidas por ruta (pasajeros en terminal de origen)</span>
+            </div>
+            <div class="contenedor" role="region" tabindex="0" aria-label="Resumen de las cinco series diarias del Módulo 1">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Ruta (DIVIPOLA)</th>
+                    <th scope="col">Registros</th>
+                    <th scope="col">Desp. vacíos</th>
+                    <th scope="col">Días calendario</th>
+                    <th scope="col">Hueco largo</th>
+                    <th scope="col">Anómalos</th>
+                    <th scope="col">Media pas./día</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Medellín → Rionegro (<code>05001-05615</code>)</th>
+                    <td>524 469</td>
+                    <td>5 719</td>
+                    <td>1 920</td>
+                    <td>411</td>
+                    <td>38</td>
+                    <td>2 981,8</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Bogotá → Villavicencio (<code>11001-50001</code>)</th>
+                    <td>164 250</td>
+                    <td>21 615</td>
+                    <td>1 924</td>
+                    <td>398</td>
+                    <td>112</td>
+                    <td>1 041,1</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Villavicencio → Bogotá (<code>50001-11001</code>)</th>
+                    <td>241 881</td>
+                    <td>24 273</td>
+                    <td>1 915</td>
+                    <td>398</td>
+                    <td>76</td>
+                    <td>2 435,4</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Armenia → Pereira (<code>63001-66001</code>)</th>
+                    <td>156 449</td>
+                    <td>5 728</td>
+                    <td>1 923</td>
+                    <td>398</td>
+                    <td>8</td>
+                    <td>1 136,9</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Pereira → Armenia (<code>66001-63001</code>)</th>
+                    <td>261 498</td>
+                    <td>4 886</td>
+                    <td>1 922</td>
+                    <td>398</td>
+                    <td>8</td>
+                    <td>2 163,1</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="nota"><em>Nota.</em> Fuente: elaboración propia a partir de <code>modulo_1_demanda/data/processed/resumen_rutas.csv</code>. Solo <code>50001-11001</code> registró 1 caso de sobreocupación (&gt; 60 pasajeros/despacho).</p>
+          </div>
+
+          <figure class="lamina" id="fig-m1-series">
+            <figcaption>
+              <span class="num"></span>
+              <span class="titulo">Series diarias de pasajeros por ruta (2021–2026) con huecos prolongados sombreados</span>
+            </figcaption>
+            <img src="assets/img/figuras/modulo_1/fig_m1_01_series_demanda.png" width="2180" height="2166" loading="lazy"
+                 alt="Cinco paneles de series temporales diarias de demanda de pasajeros para Medellín-Rionegro, Bogotá-Villavicencio, Villavicencio-Bogotá, Armenia-Pereira y Pereira-Armenia entre 2021 y 2026, mostrando la recuperación pospandemia en 2021-2022 y el hueco de datos en 2024 y diciembre de 2025.">
+            <p class="nota"><em>Nota.</em> Las franjas sombreadas delimitan el vacío estructural de 2024 y diciembre de 2025 que se excluye del ajuste y la validación.</p>
+          </figure>
+
+          <h3 id="m1-eda">Análisis descriptivo, variables exógenas e hipótesis</h3>
+          <p>Las variables exógenas de calendario se construyeron en <code>src/calendario.py</code> a partir de la Ley 51 de 1983 (<em>Ley Emiliani</em>, <a class="cita" href="#ref-ley51">Congreso de Colombia, 1983</a>) y el algoritmo gregoriano del Domingo de Pascua, almacenando los festivos 2020–2027 en <code>data/external/festivos_colombia.csv</code>. Se formularon cinco hipótesis explícitas antes del modelado, contrastadas con la <a class="xref" href="#fig-m1-series"></a>, la <a class="xref" href="#fig-m1-calendario"></a>, la <a class="xref" href="#fig-m1-descomp"></a> y los multiplicadores de la <a class="xref" href="#tab-m1-calendario"></a>:</p>
+
+          <ul>
+            <li><strong>H1 — Recuperación pospandemia (confirmada):</strong> entre 2021 y 2022 todas las rutas crecen con fuerza al levantarse restricciones de movilidad (Bogotá → Villavicencio se duplica de 612 a 1 259 pas./día; Villavicencio → Bogotá pasa de 1 604 a 2 687; Medellín → Rionegro de 2 318 a 3 224) y se estabilizan en meseta entre 2023 y 2025.</li>
+            <li><strong>H2 — Estacionalidad semanal diferenciada por vocación del corredor (confirmada):</strong> el eje cafetero (Armenia–Pereira) concentra su pico los sábados y domingos (<code>1,14×–1,18×</code>), Bogotá → Villavicencio repunta los viernes de salida recreativa (<code>1,14×</code>) y su regreso los domingos (<code>1,13×</code>), mientras Medellín → Rionegro exhibe patrón laboral de cercanía con lunes máximo (<code>1,07×</code>) y domingo mínimo (<code>0,84×</code>).</li>
+            <li><strong>H3 — Efecto asimétrico de puentes festivos (confirmada y matizada):</strong> los puentes generan los picos más altos del calendario, con dirección opuesta entre ida y regreso: en víspera de puente (viernes) Bogotá → Villavicencio salta a <strong>1,74×</strong>, y el lunes festivo de regreso Villavicencio → Bogotá sube a <strong>1,56×</strong>. En contraste, los festivos que caen entre semana (no lunes) <em>reducen</em> la demanda en las cinco rutas (<code>0,63×–0,93×</code>).</li>
+            <li><strong>H4 — Semana Santa y fin de año (confirmada parcialmente):</strong> Semana Santa eleva marcadamente el corredor turístico Bogotá–Villavicencio (<code>1,59×</code> ida, <code>1,29×</code> regreso) y moderadamente Armenia–Pereira (<code>1,10×</code>), pero <em>reduce</em> Medellín → Rionegro (<code>0,93×</code>) por caída de viajes laborales. Fin de año (15 dic – 10 ene) muestra efecto positivo moderado (<code>1,02×–1,13×</code>) salvo en Medellín → Rionegro (<code>1,00×</code>).</li>
+            <li><strong>H5 — Temporadas escolares (limitación parcial):</strong> aunque el calendario escolar incide en julio y diciembre, la ausencia de 2024 y diciembre de 2025 limita observar ciclos anuales completos; por ello la estacionalidad anual se captura con armónicos de día del año más los indicadores explícitos de Semana Santa y fin de año.</li>
+          </ul>
+
+          <div class="tabla-paper" id="tab-m1-calendario" style="--color-parte: var(--m1)">
+            <div class="titulo-tabla">
+              <span class="num"></span>
+              <span class="titulo">Efecto relativo de calendario sobre la demanda diaria media por ruta (razón respecto a la media de cada serie)</span>
+            </div>
+            <div class="contenedor" role="region" tabindex="0" aria-label="Efectos relativos de calendario por ruta">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Factor de calendario</th>
+                    <th scope="col">MED→RNG</th>
+                    <th scope="col">BOG→VVC</th>
+                    <th scope="col">VVC→BOG</th>
+                    <th scope="col">ARM→PEI</th>
+                    <th scope="col">PEI→ARM</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">Víspera de puente (viernes)</th><td>1,07</td><td><strong>1,74</strong></td><td>1,14</td><td>1,10</td><td>1,13</td></tr>
+                  <tr><th scope="row">Puente (sábado–domingo)</th><td>1,12</td><td>1,17</td><td>0,99</td><td>1,22</td><td>1,23</td></tr>
+                  <tr><th scope="row">Regreso de puente (lunes festivo)</th><td>0,84</td><td>1,06</td><td><strong>1,56</strong></td><td>1,25</td><td>1,09</td></tr>
+                  <tr><th scope="row">Festivo no lunes</th><td>0,63</td><td>0,78</td><td>0,79</td><td>0,93</td><td>0,88</td></tr>
+                  <tr><th scope="row">Semana Santa</th><td>0,93</td><td><strong>1,59</strong></td><td>1,29</td><td>1,10</td><td>1,10</td></tr>
+                  <tr><th scope="row">Fin de año (15 dic – 10 ene)</th><td>1,00</td><td>1,13</td><td>1,02</td><td>1,03</td><td>1,07</td></tr>
+                  <tr class="grupo-fila"><th scope="colgroup" colspan="6">Evolución de la media diaria anual (pasajeros/día)</th></tr>
+                  <tr><th scope="row">2021 (pospandemia inicial)</th><td>2 318</td><td>612</td><td>1 604</td><td>1 016</td><td>1 730</td></tr>
+                  <tr><th scope="row">2022 (expansión)</th><td>3 224</td><td>1 259</td><td>2 687</td><td>1 256</td><td>2 292</td></tr>
+                  <tr><th scope="row">2023 (meseta)</th><td>3 317</td><td>1 215</td><td>2 872</td><td>1 190</td><td>2 382</td></tr>
+                  <tr><th scope="row">2025 (periodo de prueba)</th><td>3 138</td><td>1 069</td><td>2 507</td><td>1 103</td><td>2 256</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="nota"><em>Nota.</em> Fuente: <code>artifacts/efectos_calendario.csv</code> y <code>media_diaria_por_anio.csv</code>. El año 2024 se omite por el vacío de registros en la fuente oficial.</p>
+          </div>
+
+          <div class="fig-fila">
+            <figure class="lamina" id="fig-m1-calendario">
+              <figcaption>
+                <span class="num"></span>
+                <span class="titulo">Multiplicadores de demanda por día de la semana y eventos de calendario</span>
+              </figcaption>
+              <img src="assets/img/figuras/modulo_1/fig_m1_02_efectos_calendario.png" width="2380" height="833" loading="lazy"
+                   alt="Gráficas comparativas de los efectos del día de la semana y de eventos de calendario sobre las cinco rutas, destacando el pico de 1,74x en víspera de puente para Bogotá-Villavicencio y 1,56x en lunes festivo de regreso.">
+              <p class="nota"><em>Nota.</em> Evidencia empírica de la asimetría direccional en puentes festivos y de la caída en festivos entre semana.</p>
+            </figure>
+
+            <figure class="lamina" id="fig-m1-descomp">
+              <figcaption>
+                <span class="num"></span>
+                <span class="titulo">Descomposición tendencia, estacionalidad semanal y residuo (Medellín → Rionegro)</span>
+              </figcaption>
+              <img src="assets/img/figuras/modulo_1/fig_m1_03_descomposicion.png" width="2169" height="1676" loading="lazy"
+                   alt="Descomposición STL de la serie de demanda mostrando tendencia creciente en 2021-2022 con estabilización posterior, marcada periodicidad semanal y residuos concentrados en festivos.">
+              <p class="nota"><em>Nota.</em> Descomposición de la serie continua antes del hueco de 2024 mostrando patrón semanal estable y tendencia pospandemia.</p>
+            </figure>
+          </div>
+
+          <h3 id="m1-fundamentacion">Fundamentación matemática del Módulo 1</h3>
+          <p><strong>Arquitectura secuencial (GRU).</strong> La unidad recurrente con compuertas (<em>Gated Recurrent Unit</em>, <a class="cita" href="#ref-cho2014">Cho et al., 2014</a>) actualiza su estado oculto \(\mathbf{h}_t \in \mathbb{R}^{U}\) ante la entrada \(\mathbf{x}_t\) mediante compuertas de actualización \(\mathbf{z}_t\) y reinicio \(\mathbf{r}_t\), reduciendo el número de parámetros respecto a una LSTM:</p>
+
+          <div class="eq" id="eq-m1-gru">
+            <div class="formula">\[
+              \begin{aligned}
+                \mathbf{z}_t &= \sigma(\mathbf{W}_z \mathbf{x}_t + \mathbf{U}_z \mathbf{h}_{t-1} + \mathbf{b}_z), &
+                \mathbf{r}_t &= \sigma(\mathbf{W}_r \mathbf{x}_t + \mathbf{U}_r \mathbf{h}_{t-1} + \mathbf{b}_r), \\
+                \tilde{\mathbf{h}}_t &= \tanh\!\bigl(\mathbf{W}_h \mathbf{x}_t + \mathbf{U}_h(\mathbf{r}_t \odot \mathbf{h}_{t-1}) + \mathbf{b}_h\bigr), &
+                \mathbf{h}_t &= (1 - \mathbf{z}_t) \odot \mathbf{h}_{t-1} + \mathbf{z}_t \odot \tilde{\mathbf{h}}_t.
+              \end{aligned}
+            \]</div>
+            <span class="eq-num"></span>
+          </div>
+
+          <p><strong>Derivación de la pérdida para conteos (cuasi-Poisson) y de la pérdida cuantílica.</strong> Dado que la demanda diaria \(Y_{r,t} \in \mathbb{Z}_{\ge 0}\) es una variable de conteo no negativa cuya varianza crece con la media, modelar \(Y \mid \mathbf{x} \sim \operatorname{Poisson}(\mu(\mathbf{x}))\) produce la log-verosimilitud negativa (descartando el término constante \(\ln(y!)\) que no depende de \(\mu\)):</p>
+
+          <div class="eq" id="eq-m1-poisson">
+            <div class="formula">\[
+              -\ln P(Y = y \mid \mu) = \mu - y \ln \mu + \ln(y!) \quad \Longrightarrow \quad \ell_{\text{Pois}}(y, \mu) = \mu - y \ln(\mu + \epsilon).
+            \]</div>
+            <span class="eq-num"></span>
+          </div>
+
+          <p>Al normalizar cada ventana de entrada y salida por su escala media \(s_i = \bar{y}_{\text{vent}} + 1\), la pérdida \(\ell_{\text{Pois}}(y/s_i,\, \hat{\mu}/s_i)\) actúa como una pérdida <em>cuasi-Poisson</em> cuyo minimizador exacto sigue siendo la media condicional \(\mathbb{E}[Y \mid \mathbf{x}]\) sin que las rutas de mayor volumen dominen el gradiente. Para estimar simultáneamente el cuantil alto \(\tau = 0{,}90\), la verosimilitud de una distribución de <strong>Laplace asimétrica</strong> \(p(y \mid q, \tau, \sigma) = \frac{\tau(1-\tau)}{\sigma}\exp\!\bigl(-\rho_\tau(y-q)/\sigma\bigr)\) (<a class="cita" href="#ref-koenker1978">Koenker &amp; Bassett, 1978</a>; <a class="cita" href="#ref-yu2001">Yu &amp; Moyeed, 2001</a>) conduce directamente a la pérdida <em>pinball</em> de <a class="xref" href="#eq-m1-pinball"></a>. Para impedir cruce de cuantiles (\(\hat{q}_{0,90} &lt; \hat{\mu}\)), la red parametriza \(\hat{\mu} = s\,\operatorname{softplus}(a)\) y \(\hat{q}_{0,90} = \hat{\mu} + s\,\operatorname{softplus}(b)\).</p>
+
+          <div class="eq" id="eq-m1-pinball">
+            <div class="formula">\[
+              \rho_{\tau}(u) = u\bigl(\tau - \mathbb{1}\{u &lt; 0\}\bigr) = \max\!\bigl(\tau u,\, (\tau - 1)u\bigr), \qquad u = y - \hat{q}_{\tau}, \qquad \mathcal{L}_{\text{total}} = \ell_{\text{Pois}} + \rho_{\tau}.
+            \]</div>
+            <span class="eq-num"></span>
+          </div>
+
+          <p><strong>Métricas de evaluación.</strong> Además de MAE y RMSE, se calcula el <strong>MASE</strong> (<a class="cita" href="#ref-hyndman2006">Hyndman &amp; Koehler, 2006</a>) escalado por el error estacional semanal \(m = 7\) dentro del conjunto de entrenamiento de cada ruta \(r\), junto con la cobertura empírica del cuantil \(\tau\):</p>
+
+          <div class="eq" id="eq-m1-metricas">
+            <div class="formula">\[
+              \operatorname{MASE}_r = \frac{\frac{1}{N_r}\sum_{t}|y_{r,t} - \hat{y}_{r,t}|}{\frac{1}{T_r - 7}\sum_{t=8}^{T_r}|y_{r,t} - y_{r,t-7}|}, \qquad
+              \operatorname{Cobertura}_{\tau} = \frac{1}{N}\sum_{i=1}^{N} \mathbb{1}\!\left\{y_i \le \hat{q}_{\tau, i}\right\}.
+            \]</div>
+            <span class="eq-num"></span>
+          </div>
+
+          <p><strong>Formulación del modelo operativo de flota y conductores.</strong> Sea \(C_r = \sum_k w_{r,k}\,\text{cap}_k\) la capacidad media ponderada de la ruta \(r\) (con \(\text{cap}_k\) igual al percentil 99 observado de pasajeros por despacho de cada clase \(k\) y \(w_{r,k}\) su mezcla en el último año previo a prueba), \(o\) la ocupación objetivo, \(H_{\text{op}}\) las horas de operación diaria, \(T_r = 2t_{\text{viaje},r} + 2t_{\text{term}}\) el tiempo de ciclo completo, \(J_{\text{día}}\) y \(J_{\text{sem}}\) las jornadas máximas legales, \(d_{\text{trab}}\) los días laborados por semana y \(a\) la tasa de ausentismo. En cada corredor \((a,b)\) y día \(d\), el sentido con mayor demanda fija los vehículos porque cada vuelta cubre un despacho de ida y uno de regreso:</p>
+
+          <div class="eq" id="eq-m1-flota">
+            <div class="formula">\[
+              \begin{aligned}
+                N_{r,d} &= \left\lceil \frac{D_{r,d}}{o\, C_r} \right\rceil, &
+                v_r &= \left\lfloor \frac{H_{\text{op}}}{T_r} \right\rfloor, &
+                V_{ab,d} &= \left\lceil \frac{\max(N_{ab,d},\, N_{ba,d})}{v_r} \right\rceil, \\
+                h_{ab,d} &= \max(N_{ab,d},\, N_{ba,d})\, T_r, &
+                K_{ab,d} &= \left\lceil \frac{h_{ab,d}}{J_{\text{día}}} \right\rceil, &
+                K_{\text{sem}} &= \max\!\left(\left\lceil \frac{\max_w \sum_{d \in w} h_{ab,d}}{J_{\text{sem}}(1 - a)} \right\rceil,\; \left\lceil \frac{\max_d K_{ab,d}\cdot (7 / d_{\text{trab}})}{1 - a} \right\rceil\right).
+              \end{aligned}
+            \]</div>
+            <span class="eq-num"></span>
+          </div>
+
+          <h3 id="m1-modelado">Modelos de referencia, redes neuronales y comparación justa</h3>
+          <p>Todos los modelos se evaluaron sobre las mismas particiones temporales estrictas: entrenamiento hasta el 31 de agosto de 2023, validación del 1 de septiembre al 31 de diciembre de 2023 (selección de hiperparámetros y parada temprana) y <strong>evaluación con origen rodante</strong> (paso de 7 días, horizonte \(H = 30\) días) entre el 1 de marzo y el 31 de octubre de 2025, incluyendo Semana Santa 2025. Como referencias se ajustaron un <strong>ingenuo estacional</strong> (mismo día de la semana anterior, \(0\) parámetros) y un <strong>SARIMA por ruta</strong> con regresores de calendario (55 parámetros totales en las 5 rutas, 0,29 min de ajuste).</p>
+
+          <p>Para las redes neuronales se optó por un <strong>modelo global</strong> que comparte parámetros entre las cinco rutas (identificando la ruta mediante codificación <em>one-hot</em> y normalizando cada ventana por su escala), de modo que los patrones de festivos y fines de semana se aprenden con \(5\times\) más ejemplos. Se realizó <strong>búsqueda aleatoria</strong> (<a class="cita" href="#ref-bergstra2012">Bergstra &amp; Bengio, 2012</a>) de 12 configuraciones por familia (MLP con ventanas de rezagos y GRU secuencial) sobre longitud de ventana \(W \in \{14, 28, 56\}\), unidades \(\{32, 64, 128\}\), capas \(\{1, 2\}\), <em>dropout</em>, tasa de aprendizaje y <em>weight decay</em> (<a class="xref" href="#fig-m1-busqueda"></a>). Ganaron un MLP de 2 capas × 128 unidades (\(W=28\), <code>lr=0,003</code>, <code>wd=0,001</code>, 86 204 parámetros) y una GRU de 2 capas × 64 unidades (\(W=28\), <code>lr=0,0003</code>, <code>dropout=0,1</code>, 78 524 parámetros), cuyas arquitecturas y curvas de aprendizaje con parada temprana se muestran en la <a class="xref" href="#fig-m1-arq"></a> y la <a class="xref" href="#fig-m1-curvas"></a>.</p>
+
+          <div class="fig-fila">
+            <figure class="lamina" id="fig-m1-busqueda">
+              <figcaption>
+                <span class="num"></span>
+                <span class="titulo">Búsqueda aleatoria de hiperparámetros en validación (12 configuraciones por familia)</span>
+              </figcaption>
+              <img src="assets/img/figuras/modulo_1/fig_m1_04_busqueda_hiperparametros.png" width="2378" height="790" loading="lazy"
+                   alt="Comparación de pérdida en validación y tiempo de entrenamiento para las 12 configuraciones evaluadas de MLP y 12 de GRU en el Módulo 1.">
+              <p class="nota"><em>Nota.</em> Presupuesto explícito: 1,96 min para las 12 configuraciones de MLP y 11,40 min para las 12 de GRU.</p>
+            </figure>
+
+            <figure class="lamina" id="fig-m1-curvas">
+              <figcaption>
+                <span class="num"></span>
+                <span class="titulo">Curvas de aprendizaje (entrenamiento y validación) con parada temprana</span>
+              </figcaption>
+              <img src="assets/img/figuras/modulo_1/fig_m1_05_curvas_aprendizaje.png" width="2379" height="736" loading="lazy"
+                   alt="Curvas de pérdida conjunta cuasi-Poisson más pinball en entrenamiento y validación para MLP y GRU, señalando la época óptima donde actuó la parada temprana.">
+              <p class="nota"><em>Nota.</em> El MLP converge en menos épocas (óptimo alrededor de la época 8) que la GRU (época 23).</p>
+            </figure>
+          </div>
+
+          <figure class="lamina" id="fig-m1-arq">
+            <figcaption>
+              <span class="num"></span>
+              <span class="titulo">Diagrama de arquitecturas neuronales finales del Módulo 1 (MLP y GRU globales)</span>
+            </figcaption>
+            <img src="assets/img/figuras/modulo_1/fig_m1_09_arquitecturas.png" width="2579" height="1020" loading="lazy"
+                 alt="Diagrama de bloques de las arquitecturas MLP (86.204 parámetros) y GRU (78.524 parámetros), con dimensiones de entrada, capas ocultas, activaciones ReLU/tanh/sigmoide y doble cabeza softplus para media y P90.">
+            <p class="nota"><em>Nota.</em> Ambas redes proyectan \(2H = 60\) salidas simultáneas (30 medias puntuales y 30 incrementos no negativos para el P90).</p>
+          </figure>
+
+          <h3 id="m1-evaluacion">Evaluación en prueba (30 semillas, por ruta y por horizonte)</h3>
+          <p>La <a class="xref" href="#tab-m1-comparacion"></a> y la <a class="xref" href="#fig-m1-semillas"></a> presentan la comparación justa bajo 30 semillas independientes (semillas 42 a 71), mientras la <a class="xref" href="#tab-m1-ruta-horizonte"></a>, la <a class="xref" href="#fig-m1-horizonte"></a> y la <a class="xref" href="#fig-m1-pronostico"></a> detallan el comportamiento por ruta, por bloque de horizonte (días 1–7, 8–14 y 15–30) y frente a la demanda real en prueba. Dos conclusiones destacan con claridad:</p>
+          <ol>
+            <li><strong>En error puntual individual, SARIMA sigue siendo ligeramente mejor que una red sola:</strong> SARIMA alcanza MAE = <code>320,8</code> y MASE = <code>0,875</code> con apenas 55 parámetros y 17,5 segundos de ajuste, frente a <code>331,6 ± 9,2</code> (MASE <code>0,906 ± 0,029</code>) del MLP individual y <code>334,8 ± 8,9</code> (MASE <code>0,897 ± 0,030</code>) de la GRU. Solo al <strong>promediar el ensamble de 30 semillas</strong> el MLP supera a SARIMA en error puntual (MAE <code>301,9</code>, MASE <code>0,806</code>).</li>
+            <li><strong>En incertidumbre (P90), las redes neuronales aplastan al modelo estadístico:</strong> la banda gaussiana de SARIMA se ensancha en exceso a lo largo de los 30 días, produciendo sobrecobertura (<code>96,9 %</code> en lugar de <code>90 %</code>) y una pérdida pinball de <strong>191,5</strong>, más del doble que la del MLP individual (<strong>77,1 ± 2,9</strong>, cobertura <code>91,4 %</code>) y la GRU (<strong>81,7</strong>, cobertura <code>92,9 %</code>).</li>
+          </ol>
+
+          <div class="tabla-paper" id="tab-m1-comparacion" style="--color-parte: var(--m1)">
+            <div class="titulo-tabla">
+              <span class="num"></span>
+              <span class="titulo">Comparación justa en conjunto de prueba (origen rodante 2025, 30 semillas independientes)</span>
+            </div>
+            <div class="contenedor" role="region" tabindex="0" aria-label="Comparación justa de modelos en Módulo 1">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Modelo</th>
+                    <th scope="col">Configs</th>
+                    <th scope="col">Cómputo (min)</th>
+                    <th scope="col">Params</th>
+                    <th scope="col">MAE</th>
+                    <th scope="col">RMSE</th>
+                    <th scope="col">MASE</th>
+                    <th scope="col">Cob. P90</th>
+                    <th scope="col">Pinball</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Ingenuo estacional</th>
+                    <td>1</td><td>&lt; 0,01</td><td>0</td>
+                    <td>414,1</td><td>678,7</td><td>1,178</td><td>89,9 %</td><td>128,3</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">SARIMA (por ruta)</th>
+                    <td>1</td><td>0,29</td><td>55</td>
+                    <td>320,8</td><td>523,9</td><td>0,875</td><td>96,9 %</td><td>191,5</td>
+                  </tr>
+                  <tr class="mejor">
+                    <th scope="row">MLP global (media 30 sem.)</th>
+                    <td>12</td><td>5,33</td><td>86 204</td>
+                    <td>331,6 ± 9,2</td><td>527,8 ± 12,5</td><td>0,906 ± 0,029</td><td>91,4 %</td><td><strong>77,1 ± 2,9</strong></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">MLP global (rango mín.–máx.)</th>
+                    <td>—</td><td>—</td><td>86 204</td>
+                    <td>312,4–349,4</td><td>505,8–550,8</td><td>0,843–0,957</td><td>87,7–94,9 %</td><td>73,5–86,5</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">MLP (ensamble 30 sem.)</th>
+                    <td>—</td><td>—</td><td>86 204×30</td>
+                    <td><strong>301,9</strong></td><td><strong>497,6</strong></td><td><strong>0,806</strong></td><td>94,6 %</td><td>70,6</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">GRU global (media 30 sem.)</th>
+                    <td>12</td><td>47,25</td><td>78 524</td>
+                    <td>334,8 ± 8,9</td><td>546,4</td><td>0,897 ± 0,030</td><td>92,9 %</td><td>81,7</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">GRU global (rango mín.–máx.)</th>
+                    <td>—</td><td>—</td><td>78 524</td>
+                    <td>323,4–359,3</td><td>—</td><td>0,852–0,994</td><td>91,4–95,2 %</td><td>—</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">GRU (ensamble 30 sem.)</th>
+                    <td>—</td><td>—</td><td>78 524×30</td>
+                    <td>321,5</td><td>532,3</td><td>0,852</td><td>94,0 %</td><td>79,3</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="nota"><em>Nota.</em> El tiempo de cómputo de las redes incluye búsqueda (1,96 min MLP; 11,40 min GRU) más las 30 semillas (3,37 min MLP; 35,85 min GRU). Fuente: <code>comparacion_justa.json</code>, <code>metrics.json</code> y <code>metricas_prueba.csv</code>.</p>
+          </div>
+
+          <div class="tabla-paper" id="tab-m1-ruta-horizonte" style="--color-parte: var(--m1)">
+            <div class="titulo-tabla">
+              <span class="num"></span>
+              <span class="titulo">Desempeño desagregado por ruta (MASE / pinball) y degradación por horizonte (MASE en días 1–7, 8–14 y 15–30)</span>
+            </div>
+            <div class="contenedor" role="region" tabindex="0" aria-label="Desempeño por ruta y por horizonte del Módulo 1">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Ruta / Bloque de horizonte</th>
+                    <th scope="col">Ingenuo</th>
+                    <th scope="col">SARIMA</th>
+                    <th scope="col">MLP (30 sem.)</th>
+                    <th scope="col">MLP (ens.)</th>
+                    <th scope="col">GRU (30 sem.)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="grupo-fila"><th scope="colgroup" colspan="6">MASE por ruta (entre paréntesis: pérdida pinball P90)</th></tr>
+                  <tr><th scope="row">Medellín → Rionegro</th><td>0,789 (101,6)</td><td>0,605 (240,8)</td><td>0,769 (68,3)</td><td>0,650 (65,6)</td><td>0,752 (72,6)</td></tr>
+                  <tr><th scope="row">Bogotá → Villavicencio</th><td>1,290 (103,7)</td><td>0,852 (69,3)</td><td>0,858 (47,7)</td><td>0,764 (41,5)</td><td>0,872 (53,2)</td></tr>
+                  <tr><th scope="row">Villavicencio → Bogotá</th><td>1,339 (305,5)</td><td>1,121 (537,4)</td><td>1,103 (181,8)</td><td>1,062 (166,7)</td><td>1,152 (196,3)</td></tr>
+                  <tr><th scope="row">Armenia → Pereira</th><td>1,253 (47,8)</td><td>0,891 (34,1)</td><td>0,871 (27,6)</td><td>0,772 (23,9)</td><td>0,812 (26,3)</td></tr>
+                  <tr><th scope="row">Pereira → Armenia</th><td>1,218 (83,3)</td><td>0,907 (76,8)</td><td>0,929 (60,2)</td><td>0,783 (55,7)</td><td>0,899 (60,4)</td></tr>
+                  <tr class="grupo-fila"><th scope="colgroup" colspan="6">MASE agregado por bloque de horizonte (ensamble en redes)</th></tr>
+                  <tr><th scope="row">Días 1–7</th><td>1,061</td><td>0,785</td><td>—</td><td><strong>0,700</strong></td><td>0,746 (ens.)</td></tr>
+                  <tr><th scope="row">Días 8–14</th><td>1,190</td><td>0,872</td><td>—</td><td><strong>0,783</strong></td><td>0,821 (ens.)</td></tr>
+                  <tr><th scope="row">Días 15–30</th><td>1,225</td><td>0,917</td><td>—</td><td><strong>0,864</strong></td><td>0,914 (ens.)</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="nota"><em>Nota.</em> Villavicencio → Bogotá concentra el mayor error absoluto y relativo (MASE &gt; 1,06) por su alta volatilidad y cierres esporádicos de la vía al Llano. Fuente: <code>metricas_prueba.csv</code> y <code>error_por_bloque.csv</code>.</p>
+          </div>
+
+          <div class="fig-fila">
+            <figure class="lamina" id="fig-m1-semillas">
+              <figcaption>
+                <span class="num"></span>
+                <span class="titulo">Variabilidad entre las 30 semillas frente a los modelos de referencia</span>
+              </figcaption>
+              <img src="assets/img/figuras/modulo_1/fig_m1_08_semillas.png" width="2180" height="791" loading="lazy"
+                   alt="Diagramas de caja de MASE y pérdida cuantílica para MLP y GRU a través de 30 semillas, comparados con las líneas horizontales de SARIMA e ingenuo estacional.">
+              <p class="nota"><em>Nota.</em> Las 30 semillas son muy estables (CV ≈ 3 % en MASE); la ventaja clara de las redes aparece en pérdida cuantílica.</p>
+            </figure>
+
+            <figure class="lamina" id="fig-m1-horizonte">
+              <figcaption>
+                <span class="num"></span>
+                <span class="titulo">Degradación del error (MASE) por día de horizonte (días 1 a 30)</span>
+              </figcaption>
+              <img src="assets/img/figuras/modulo_1/fig_m1_07_error_por_horizonte.png" width="1778" height="777" loading="lazy"
+                   alt="Curvas de MASE en función del horizonte de pronóstico de 1 a 30 días para Ingenuo estacional, SARIMA, MLP y GRU, mostrando crecimiento gradual con los días.">
+              <p class="nota"><em>Nota.</em> El error crece suavemente con el horizonte porque el calendario futuro es conocido y ancla las oscilaciones semanales.</p>
+            </figure>
+          </div>
+
+          <figure class="lamina" id="fig-m1-pronostico">
+            <figcaption>
+              <span class="num"></span>
+              <span class="titulo">Pronóstico frente a demanda real en prueba por ruta (con banda P90 e incluyendo Semana Santa 2025)</span>
+            </figcaption>
+            <img src="assets/img/figuras/modulo_1/fig_m1_06_pronostico_vs_real.png" width="2378" height="2555" loading="lazy"
+                 alt="Cinco paneles que comparan la demanda real observada contra el pronóstico puntual y la banda del percentil 90 del MLP y SARIMA durante el periodo de prueba de 2025.">
+            <p class="nota"><em>Nota.</em> La banda P90 del MLP envuelve los picos de festivos y Semana Santa sin inflarse desproporcionadamente como la banda normal de SARIMA.</p>
+          </figure>
+
+          <h3 id="m1-negocio">Respuestas a las preguntas de negocio</h3>
+          <p>Todos los parámetros operativos se alojan en <code>modulo_1_demanda/config.yaml</code> (sección <code>operacion</code>): ocupación objetivo \(o = 0{,}80\) (supuesto), horas de operación \(H_{\text{op}} = 18\text{ h}\) (05:00–23:00), tiempo en terminal \(t_{\text{term}} = 0{,}5\text{ h}\) por extremo, tiempos de viaje de ida de 1,0 h (Medellín–Rionegro y Armenia–Pereira) y 3,0 h (Bogotá–Villavicencio), ausentismo \(a = 5\,\%\) y capacidades efectivas \(P_{99}\) estimadas empíricamente antes de prueba: <code>AUTOMOVIL</code> = 5, <code>CAMIONETA</code> = 9, <code>MICROBUS</code> = 19, <code>BUSETA</code> = 25 y <code>BUS</code> = 41 sillas.</p>
+
+          <h4>1. Dimensionamiento de flota a 30 días y análisis de sensibilidad</h4>
+          <p>Aplicando <a class="xref" href="#eq-m1-flota"></a> con el pronóstico P90 del mejor modelo neuronal (<code>mlp.pt</code>) sobre los próximos 30 días (<a class="xref" href="#tab-m1-flota"></a> y <a class="xref" href="#fig-m1-flota"></a>), el corredor Bogotá–Villavicencio demanda el mayor parque (hasta <strong>113 vehículos</strong> y <strong>195 conductores de planta</strong>) debido a su ciclo largo (\(T = 7\text{ h}\), máximo 2 vueltas/día), mientras Medellín–Rionegro (29 vehículos, 73 conductores) y Armenia–Pereira (30 vehículos, 73 conductores) logran 6 vueltas diarias (\(T = 3\text{ h}\)).</p>
+
+          <p>Al variar cada parámetro \(\pm 10\,\%\) uno a la vez (<a class="xref" href="#fig-m1-sensibilidad"></a>), una desviación de \(\pm 10\,\%\) en la demanda mueve la flota total entre <strong>\(-9{,}8\,\%\) y \(+9{,}7\,\%\)</strong>. Sin embargo, los parámetros operativos más influyentes son la <strong>ocupación objetivo</strong> y la <strong>capacidad media por vehículo</strong> (ambos producen <strong>\(+10{,}9\,\%\)</strong> al reducirse \(10\,\%\) y <strong>\(-9{,}0\,\%\)</strong> al subir \(10\,\%\)), seguidos por el tiempo de viaje (\(+8{,}5\,\%\) al aumentar \(10\,\%\)) y las horas de operación (\(+8{,}5\,\%\) al caer \(10\,\%\)) debido a los saltos discretos de la función piso en el número de vueltas \(v_r\).</p>
+
+          <div class="tabla-paper" id="tab-m1-flota" style="--color-parte: var(--m1)">
+            <div class="titulo-tabla">
+              <span class="num"></span>
+              <span class="titulo">Dimensionamiento de flota y conductores por corredor para los 30 días pronosticados (P90, ocupación 80 %)</span>
+            </div>
+            <div class="contenedor" role="region" tabindex="0" aria-label="Dimensionamiento de flota a 30 días por corredor">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Corredor</th>
+                    <th scope="col">Ciclo \(T_r\) (h)</th>
+                    <th scope="col">Vueltas \(v_r\)</th>
+                    <th scope="col">Desp. máx./día (media)</th>
+                    <th scope="col">Vehículos/día (mín.–máx.)</th>
+                    <th scope="col">Cond./día (mín.–máx.)</th>
+                    <th scope="col">Planta nómina</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Medellín – Rionegro</th>
+                    <td>3,0</td><td>6</td><td>127,3 (108–171)</td><td>21,6 (18–29)</td><td>38,7 (33–52)</td><td><strong>73</strong></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Bogotá – Villavicencio</th>
+                    <td>7,0</td><td>2</td><td>110,7 (58–225)</td><td>55,6 (29–113)</td><td>78,0 (41–158)</td><td><strong>195</strong></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Armenia – Pereira</th>
+                    <td>3,0</td><td>6</td><td>128,6 (98–175)</td><td>21,9 (17–30)</td><td>39,0 (30–53)</td><td><strong>73</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="nota"><em>Nota.</em> Fuente: <code>negocio_p1_flota_30d.csv</code> y <code>negocio_resumen.json</code>. La planta de nómina incorpora jornada semanal de 42 h, descanso obligatorio y 5 % de ausentismo.</p>
+          </div>
+
+          <h4>2. Conductores requeridos y marco normativo colombiano vigente</h4>
+          <p>El cálculo de conductores en <a class="xref" href="#eq-m1-flota"></a> se apoya estrictamente en fuentes primarias colombianas:</p>
+          <ul>
+            <li><strong>Tope diario de 10 horas (\(J_{\text{día}} = 10\)):</strong> el artículo 56 del Decreto 1393 de 1970 derogó la excepción de jornada ilimitada para conductores del transporte (literal d, numeral 1 del art. 162 del CST), fijando el límite de conducción y jornada en 10 horas diarias, en concordancia con el artículo 36 de la Ley 336 de 1996 (Estatuto Nacional de Transporte) y el artículo 161 del Código Sustantivo del Trabajo (<a class="cita" href="#ref-cst">Congreso de Colombia, 1950</a>; <a class="cita" href="#ref-dec1393">Presidencia de la República, 1970</a>; <a class="cita" href="#ref-ley336">Congreso de Colombia, 1996</a>).</li>
+            <li><strong>Jornada máxima semanal de 42 horas (\(J_{\text{sem}} = 42\)):</strong> la Ley 2101 de 2021 (arts. 2 y 3) redujo gradualmente la jornada ordinaria del art. 161 del CST hasta alcanzar <strong>42 horas semanales a partir del 15 de julio de 2026</strong> (<a class="cita" href="#ref-ley2101">Congreso de Colombia, 2021</a>).</li>
+            <li><strong>Descanso semanal obligatorio (\(d_{\text{trab}} = 6\)):</strong> artículo 172 del CST (1 día de descanso remunerado por cada 6 laborados, factor \(7/6\)), combinado con un supuesto explícito de ausentismo del 5 %. Con ello la planta total asciende a <strong>341 conductores</strong> (73 + 195 + 73) para operar los tres corredores.</li>
+          </ul>
+
+          <div class="fig-fila">
+            <figure class="lamina" id="fig-m1-flota">
+              <figcaption>
+                <span class="num"></span>
+                <span class="titulo">Flota y conductores diarios requeridos durante los 30 días pronosticados</span>
+              </figcaption>
+              <img src="assets/img/figuras/modulo_1/fig_m1_10_flota_conductores_30d.png" width="2177" height="1281" loading="lazy"
+                   alt="Evolución diaria de vehículos y conductores requeridos en los 30 días pronosticados para los tres corredores, resaltando la alta demanda de Bogotá-Villavicencio.">
+              <p class="nota"><em>Nota.</em> Las oscilaciones semanales muestran cuándo se concentra la mayor necesidad de turnos en fines de semana y puentes.</p>
+            </figure>
+
+            <figure class="lamina" id="fig-m1-sensibilidad">
+              <figcaption>
+                <span class="num"></span>
+                <span class="titulo">Sensibilidad de la flota total frente a demanda y parámetros operativos (±20 %)</span>
+              </figcaption>
+              <img src="assets/img/figuras/modulo_1/fig_m1_11_sensibilidad_flota.png" width="1578" height="877" loading="lazy"
+                   alt="Gráfica de sensibilidad univariada de los vehículos-día totales frente a cambios de hasta +-20% en demanda, ocupación objetivo, capacidad por vehículo, tiempo de viaje y horas de operación.">
+              <p class="nota"><em>Nota.</em> La ocupación objetivo y la capacidad media son los parámetros de mayor palanca (+10,9 % / −9,0 % ante cambios de ±10 %).</p>
+            </figure>
+          </div>
+
+          <h4>3. Valor operativo del pronóstico: puntual vs. P90 y costo asimétrico</h4>
+          <p>Para decidir si dimensionar con la media puntual o con el P90 y si la red neuronal justifica su complejidad frente a SARIMA, la <a class="xref" href="#tab-m1-valor"></a> evalúa ambos modelos sobre todo el periodo de prueba (1 259 corredor-día) bajo una función de costo relativo \(k \in \{1, 2, 5, 10, 20, 50\}\), donde \(k\) mide cuántas veces cuesta dejar sin atender una carga equivalente de vehículo frente a despachar un vehículo sobrante.</p>
+
+          <div class="tabla-paper" id="tab-m1-valor" style="--color-parte: var(--m1)">
+            <div class="titulo-tabla">
+              <span class="num"></span>
+              <span class="titulo">Valor operativo en prueba (1 259 días-ruta): pasajeros sin atender, vehículos-día sobrantes y costo según asimetría k</span>
+            </div>
+            <div class="contenedor" role="region" tabindex="0" aria-label="Valor operativo del pronóstico puntual vs P90">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Modelo y política</th>
+                    <th scope="col">Pas. sin atender (%)</th>
+                    <th scope="col">Días déficit</th>
+                    <th scope="col">Veh.-día sobrantes</th>
+                    <th scope="col">Costo \(k=2\)</th>
+                    <th scope="col">Costo \(k=10\)</th>
+                    <th scope="col">Costo \(k=50\)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="mejor">
+                    <th scope="row">MLP (ensamble) · Media</th>
+                    <td>20 985 (0,84 %)</td><td>54</td><td>3 053</td><td><strong>13 299</strong></td><td><strong>20 453</strong></td><td>56 220</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">MLP (ensamble) · P90</th>
+                    <td>4 507 (0,18 %)</td><td>6</td><td>9 016</td><td>36 605</td><td>38 141</td><td>45 822</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">MLP (mejor sem.) · Media</th>
+                    <td>21 105 (0,85 %)</td><td>78</td><td>3 551</td><td>15 479</td><td>22 673</td><td>58 644</td>
+                  </tr>
+                  <tr class="mejor">
+                    <th scope="row">MLP (mejor sem.) · P90</th>
+                    <td>4 618 (0,19 %)</td><td>8</td><td>8 353</td><td>31 895</td><td>33 469</td><td><strong>41 339</strong></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">SARIMA · Media</th>
+                    <td>49 508 (1,99 %)</td><td>111</td><td>2 868</td><td>14 475</td><td>31 351</td><td>115 732</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">SARIMA · P90</th>
+                    <td>2 009 (0,08 %)</td><td>5</td><td>36 083</td><td>112 465</td><td>113 150</td><td>116 575</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="nota"><em>Nota.</em> Fuente: <code>modulo_1_demanda/artifacts/negocio_p3_valor_pronostico.csv</code>. Costo expresado en equivalentes de despacho sobrante.</p>
+          </div>
+
+          <p><strong>Decisión operativa:</strong> aunque en MAE individual SARIMA compita con el MLP, en operación la red neuronal <strong>sí justifica plenamente su complejidad</strong>. Dimensionando con la media, el MLP reduce los pasajeros sin atender en un <strong>57 %</strong> frente a SARIMA (21 105 vs. 49 508) y ahorra 28–35 % en costo total cuando \(k = 10\). Dimensionando con P90, SARIMA exige <strong>36 083 vehículos-día sobrantes</strong> (4,3× más que los 8 353 del MLP) por la mala calibración de su intervalo normal. Por política, recomendamos <strong>programar con la media del MLP cuando \(k \le 20\)</strong> (días regulares donde el costo de un bus vacío pesa) y <strong>cambiar al P90 del MLP en puentes y temporada alta (\(k \ge 30\text{–}50\))</strong>, donde perder clientes o incumplir frecuencias resulta mucho más costoso.</p>
+
+          <h4>4. Temporada alta (Semana Santa) y estrategia de capacidad</h4>
+          <p>Al comparar el pico de Semana Santa 2025 frente a una semana normal del horizonte de prueba (<a class="xref" href="#tab-m1-temporada"></a>), el requerimiento adicional se concentra abrumadoramente en <strong>Bogotá–Villavicencio (+65,5 vehículos y +91,5 conductores)</strong>, un aumento del +80 % sobre su operación normal, seguido de Armenia–Pereira (+11,5 vehículos / +20,5 conductores) y Medellín–Rionegro (+3,5 vehículos / +5,0 conductores).</p>
+
+          <div class="tabla-paper" id="tab-m1-temporada" style="--color-parte: var(--m1)">
+            <div class="titulo-tabla">
+              <span class="num"></span>
+              <span class="titulo">Requerimientos adicionales de flota y conductores en Semana Santa frente a semana normal</span>
+            </div>
+            <div class="contenedor" role="region" tabindex="0" aria-label="Requerimientos de temporada alta en Módulo 1">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Corredor</th>
+                    <th scope="col">Veh. normal</th>
+                    <th scope="col">Veh. Sem. Santa</th>
+                    <th scope="col">Veh. adicionales</th>
+                    <th scope="col">Cond. normal</th>
+                    <th scope="col">Cond. Sem. Santa</th>
+                    <th scope="col">Cond. adicionales</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">Medellín – Rionegro</th><td>34,5</td><td>38</td><td>+3,5</td><td>62,0</td><td>67</td><td>+5,0</td></tr>
+                  <tr class="mejor"><th scope="row">Bogotá – Villavicencio</th><td>81,5</td><td>147</td><td><strong>+65,5</strong></td><td>114,5</td><td>206</td><td><strong>+91,5</strong></td></tr>
+                  <tr><th scope="row">Armenia – Pereira</th><td>29,5</td><td>41</td><td>+11,5</td><td>52,5</td><td>73</td><td>+20,5</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="nota"><em>Nota.</em> Fuente: <code>modulo_1_demanda/artifacts/negocio_p4_temporada_alta.csv</code>.</p>
+          </div>
+
+          <p><strong>Recomendación de flota:</strong> mantener <strong>flota propia y planta base</strong> para la demanda ordinaria (~145 vehículos entre los tres corredores) y cubrir los ~80,5 vehículos adicionales de Semana Santa mediante <strong>convenios de colaboración empresarial y arrendamiento temporal</strong> (habilitados por la normativa del Ministerio de Transporte para picos estacionales), evitando inmovilizar capital en 65 buses de largo recorrido que permanecerían ociosos más de 40 semanas al año.</p>
+
+          <h3 id="m1-limitaciones">Limitaciones del Módulo 1</h3>
+          <aside class="callout" data-tipo="limitacion">
+            <strong class="etq">Tres limitaciones estructurales de los datos de terminal</strong>
+            (1) <strong>Abordajes en vía no observados:</strong> SuperTransporte registra solo pasajeros que abordan en terminal; en corredores cortos como Medellín–Rionegro o el Eje Cafetero existe demanda de carretera no contabilizada que subestima la carga real. (2) <strong>Sentido de regreso:</strong> cada dirección es una serie distinta acoplada en el cálculo de vueltas mediante \(\max(N_{ab}, N_{ba})\); como <code>05615→05001</code> no reporta, asumimos simetría con la ida, lo que podría subestimar picos asimétricos de retorno hacia Medellín. (3) <strong>Demanda censurada por oferta:</strong> si en un puente festivo se agotan las sillas disponibles, los pasajeros que desisten no quedan registrados, truncando los picos extremos observados.
+          </aside>
+        </section>
+
+        <!-- ================================================================
+             MÓDULO 2 — CLASIFICACIÓN DE CONDUCCIÓN DISTRACTIVA
+             ================================================================ -->
+        <section id="modulo-2" data-parte="m2">
+          <h2>Módulo 2: Clasificación de conducción distractiva</h2>
+          <p class="antetitulo">Visión por computador · Partición anti-fuga, Transfer Learning y Grad-CAM</p>
+
+          <h3 id="m2-caso-uso">Caso de uso y restricciones de operación en cabina</h3>
+          <p>El módulo de seguridad vial opera a bordo de los vehículos de la empresa mediante una cámara interior fija orientada hacia el puesto de conducción. La alerta inmediata la recibe el <strong>conductor</strong> (aviso acústico breve o vibración en el tablero) únicamente cuando el sistema detecta distracción sostenida durante una ventana de persistencia (por ejemplo, 2 a 3 segundos consecutivos) para no disparar pitidos ante una mirada rápida al espejo retrovisor. De forma secundaria, los conteos agregados —sin almacenar video continuo salvo eventos críticos— alimentan al equipo de <strong>Seguridad Vial y PESV</strong> para retroalimentación preventiva.</p>
+
+          <p>El despliegue en bus intermunicipal impone restricciones estrictas: <strong>cámara</strong> de ángulo fijo con iluminación variable (día, contraluz y conducción nocturna infrarroja), <strong>cómputo embebido</strong> de bajo consumo sin dependencia de conectividad celular (por ejemplo, una unidad de borde tipo Jetson Nano o CPU ARM), <strong>latencia</strong> inferior a 100 ms por fotograma y un compromiso fino entre seguridad (no omitir distracciones reales) y aceptabilidad humana (evitar fatiga de alertas por falsas alarmas). Estas restricciones justifican evaluar modelos compactos sobre resolución \(128 \times 128\) como una CNN diseñada desde cero y <code>MobileNetV2</code>.</p>
+
+          <h3 id="m2-datos">Datos, construcción del conjunto y auditoría descriptiva</h3>
+          <p>Se empleó el conjunto oficial <em>Multi-Class Driver Behavior Image Dataset</em> (<a class="cita" href="#ref-afridi2024">Afridi et al., 2024</a>, Mendeley Data v1, verificación íntegra <code>SHA-256</code>) documentado en <em>Data in Brief</em> (<a class="cita" href="#ref-afridi2025">Afridi et al., 2025</a>). Según los autores, el repositorio reúne fotografías de conductores en carros particulares y buses públicos en Dhaka (Bangladesh) junto con escenas complementarias curadas en cinco clases de comportamiento al volante: conducción segura (<code>safe_driving</code>), giro (<code>turning</code>), escribir en el teléfono (<code>texting_phone</code>), hablar por teléfono (<code>talking_phone</code>) y otros comportamientos riesgosos como beber, voltear hacia atrás o somnolencia (<code>other_activities</code>). A diferencia de conjuntos pre-aumentados sintéticamente en disco, la publicación cruda contiene <strong>7 286 archivos</strong> con resoluciones heterogéneas y ráfagas secuenciales sin división oficial preestablecida entre entrenamiento y prueba.</p>
+
+          <p>La inspección forense del archivo descargado (<code>inventario_raw.json</code>) reveló tres hallazgos decisivos para el modelado y la discusión de sesgos (<a class="xref" href="#tab-m2-inventario"></a>, <a class="xref" href="#fig-m2-dist"></a> y <a class="xref" href="#fig-m2-ejemplos"></a>):</p>
+          <ol>
+            <li><strong>10 imágenes corruptas en el archivo publicado:</strong> <code>PIL.Image.open()</code> falla en 6 archivos de <code>other_activities</code> y 4 de <code>turning</code>, que fueron filtrados explícitamente dejando <strong>7 276 imágenes válidas</strong>.</li>
+            <li><strong>Mezcla de 34 resoluciones en 3 fuentes visuales claras:</strong> el <strong>91,1 %</strong> (6 629 imágenes <code>640×480 .jpg</code> con patrón <code>img_XXXXX.jpg</code>) corresponde a ráfagas de cabina con ángulo lateral del tipo <em>State Farm Distracted Driver</em>; el <strong>6,0 %</strong> (436 imágenes \(\ge 2000\text{ px}\)) son fotos de celular de alta resolución; el <strong>2,5 %</strong> (183 archivos <code>683×384 .png RGBA</code> con marca de tiempo, convertidos a <code>RGB</code>) son capturas frontales; y el <strong>0,4 %</strong> (28 imágenes) corresponden a otras resoluciones.</li>
+            <li><strong>Hipótesis previas sobre dificultad entre clases:</strong> el balance es razonablemente equilibrado (16,3 % a 23,1 %), pero anticipamos que <code>other_activities</code> será la clase más difícil por agrupar posturas muy diversas («cajón de sastre») que se solapan visualmente con <code>talking_phone</code> (mano cerca del rostro) y <code>texting_phone</code> (mano baja), mientras <code>turning</code> resultará más separable por la rotación pronunciada de cabeza y torso.</li>
+          </ol>
+
+          <div class="tabla-paper" id="tab-m2-inventario" style="--color-parte: var(--m2)">
+            <div class="titulo-tabla">
+              <span class="num"></span>
+              <span class="titulo">Inventario del conjunto crudo y distribución final por clase tras la partición anti-fuga (N = 7 276)</span>
+            </div>
+            <div class="contenedor" role="region" tabindex="0" aria-label="Distribución de imágenes por clase y partición">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Clase</th>
+                    <th scope="col">Crudos</th>
+                    <th scope="col">Corruptos</th>
+                    <th scope="col">Válidos (%)</th>
+                    <th scope="col">Entrenamiento</th>
+                    <th scope="col">Validación</th>
+                    <th scope="col">Prueba</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">Conducción segura (<code>safe_driving</code>)</th><td>1 679</td><td>0</td><td>1 679 (23,1 %)</td><td>1 165</td><td>255</td><td>259</td></tr>
+                  <tr><th scope="row">Escribir en teléfono (<code>texting_phone</code>)</th><td>1 561</td><td>0</td><td>1 561 (21,5 %)</td><td>1 058</td><td>233</td><td>270</td></tr>
+                  <tr><th scope="row">Hablar por teléfono (<code>talking_phone</code>)</th><td>1 513</td><td>0</td><td>1 513 (20,8 %)</td><td>1 059</td><td>227</td><td>227</td></tr>
+                  <tr><th scope="row">Giro (<code>turning</code>)</th><td>1 343</td><td>4</td><td>1 339 (18,4 %)</td><td>937</td><td>201</td><td>201</td></tr>
+                  <tr><th scope="row">Otros riesgosos (<code>other_activities</code>)</th><td>1 190</td><td>6</td><td>1 184 (16,3 %)</td><td>828</td><td>178</td><td>178</td></tr>
+                  <tr class="mejor"><th scope="row">Total</th><td>7 286</td><td>10</td><td>7 276 (100 %)</td><td>5 047 (69,4 %)</td><td>1 094 (15,0 %)</td><td>1 135 (15,6 %)</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="nota"><em>Nota.</em> Fuente: <code>modulo_2_imagenes/artifacts/inventario_raw.json</code> y <code>antifuga_reporte.json</code>. Todas las imágenes procesadas residen offline en <code>data/processed/imagenes_128.zip</code> (32,3 MB, JPEG calidad 80).</p>
+          </div>
+
+          <div class="fig-fila">
+            <figure class="lamina" id="fig-m2-dist">
+              <figcaption>
+                <span class="num"></span>
+                <span class="titulo">Distribución de imágenes válidas por clase y partición anti-fuga</span>
+              </figcaption>
+              <img src="assets/img/figuras/modulo_2/fig_m2_01_distribucion_clases.png" width="1879" height="897" loading="lazy"
+                   alt="Gráfico de barras agrupadas con el conteo de imágenes por cada una de las cinco clases en entrenamiento, validación y prueba, mostrando proporciones equilibradas 69,4/15,0/15,6%.">
+              <p class="nota"><em>Nota.</em> La estratificación por clúster mantiene proporciones muy cercanas a 70 / 15 / 15 % en las cinco clases.</p>
+            </figure>
+
+            <figure class="lamina" id="fig-m2-ejemplos">
+              <figcaption>
+                <span class="num"></span>
+                <span class="titulo">Ejemplos representativos de las cinco clases y sus fuentes visuales</span>
+              </figcaption>
+              <img src="assets/img/figuras/modulo_2/fig_m2_02_ejemplos_clases.png" width="1782" height="2068" loading="lazy"
+                   alt="Mosaico de fotografías de conductores en las cinco clases del dataset, evidenciando diferencias de iluminación, ángulo lateral frente a frontal y tipo de vehículo.">
+              <p class="nota"><em>Nota.</em> Se aprecia la coexistencia de capturas laterales de cabina (91,1 %) con fotografías de celular y capturas frontales PNG.</p>
+            </figure>
+          </div>
+
+          <h3 id="m2-antifuga">Partición sin fuga de información (anti-fuga verificada)</h3>
+          <p>En conjuntos con ráfagas de video del mismo conductor y vehículo, una partición aleatoria —o incluso deduplicar solo por hash exacto <code>MD5</code> (que halló 0 duplicados byte a byte)— permite que dos fotogramas casi idénticos caigan en entrenamiento y prueba, inflando artificialmente la exactitud por encima del 98 %. Para garantizar una evaluación rigurosa (<a class="xref" href="#tab-m2-antifuga"></a>), construimos un grafo de similitud con <code>Union-Find</code> combinando tres señales: <code>MD5</code>, <em>hashing</em> perceptual (<code>pHash</code> y <code>dHash</code> de 64 bits) y similitud coseno entre <em>embeddings</em> congelados de <code>MobileNetV2</code>.</p>
+
+          <aside class="callout" data-tipo="nota">
+            <strong class="etq">Diagnóstico de encadenamiento transitivo y recalibración</strong>
+            Un umbral perceptual inicial laxo (<code>pHash ≤ 8</code>, <code>dHash ≤ 8</code>) sufrió encadenamiento transitivo por el fondo fijo de las cabinas <code>640×480</code>, fusionando el 89,2 % del dataset en solo 2 mega-clústeres y produciendo un desbalance severo en validación y prueba. Un análisis de sensibilidad sobre las 7 276 imágenes permitió calibrar los umbrales a <strong><code>pHash ≤ 2</code></strong> (17 678 pares), <strong><code>dHash ≤ 2</code></strong> (14 448 pares) y <strong>similitud coseno \(\ge 0{,}92\)</strong> (36 544 pares), formando <strong>1 095 clústeres conexos</strong> (el mayor equivale apenas al 6,0 % del total) asignados íntegramente a una sola partición.
+          </aside>
+
+          <div class="tabla-paper" id="tab-m2-antifuga" style="--color-parte: var(--m2)">
+            <div class="titulo-tabla">
+              <span class="num"></span>
+              <span class="titulo">Auditoría exhaustiva anti-fuga entre particiones (verificación post-partición)</span>
+            </div>
+            <div class="contenedor" role="region" tabindex="0" aria-label="Verificación post-partición sin fuga de información">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Cruce de particiones</th>
+                    <th scope="col">Fugas MD5</th>
+                    <th scope="col">Fugas pHash (\(\le 2\))</th>
+                    <th scope="col">Mín. pHash</th>
+                    <th scope="col">Fugas dHash (\(\le 2\))</th>
+                    <th scope="col">Mín. dHash</th>
+                    <th scope="col">Fugas cos (\(\ge 0{,}92\))</th>
+                    <th scope="col">Máx. coseno</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="mejor"><th scope="row"><code>train</code> vs. <code>val</code></th><td>0</td><td>0</td><td>4</td><td>0</td><td>3</td><td>0</td><td>0,91975</td></tr>
+                  <tr class="mejor"><th scope="row"><code>train</code> vs. <code>test</code></th><td>0</td><td>0</td><td>4</td><td>0</td><td>3</td><td>0</td><td>0,91984</td></tr>
+                  <tr class="mejor"><th scope="row"><code>val</code> vs. <code>test</code></th><td>0</td><td>0</td><td>4</td><td>0</td><td>4</td><td>0</td><td>0,91926</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="nota"><em>Nota.</em> Fuente: <code>modulo_2_imagenes/artifacts/antifuga_reporte.json</code>. Ningún par entre particiones viola ninguno de los cuatro criterios de cercanía.</p>
+          </div>
+
+          <h3 id="m2-fundamentacion">Fundamentación matemática del Módulo 2</h3>
+          <p><strong>Convolución discreta 2D y <em>pooling</em>.</strong> Dada una entrada multicanal \(X \in \mathbb{R}^{C_{\text{in}} \times H \times W}\) y un núcleo aprendible \(K^{(f)} \in \mathbb{R}^{C_{\text{in}} \times k_h \times k_w}\) con sesgo \(b^{(f)}\), el mapa de activación del filtro \(f\) con paso \(s\) y relleno \(p\), seguido de reducción espacial (<em>max-pooling</em> o <em>global average pooling</em>) y normalización por lotes (<a class="xref" href="#eq-batchnorm"></a>), viene dado por:</p>
+
+          <div class="eq" id="eq-m2-conv">
+            <div class="formula">\[
+              Y_{f,u,v} = b^{(f)} + \sum_{c=1}^{C_{\text{in}}} \sum_{m=0}^{k_h-1} \sum_{n=0}^{k_w-1} K^{(f)}_{c,m,n}\, X_{c,\, u\cdot s + m - p,\, v\cdot s + n - p}, \qquad
+              \operatorname{GAP}(Y)_f = \frac{1}{H'W'}\sum_{u=1}^{H'}\sum_{v=1}^{W'} Y_{f,u,v}.
+            \]</div>
+            <span class="eq-num"></span>
+          </div>
+
+          <p><strong><em>Softmax</em> y derivación de la entropía cruzada desde la verosimilitud multinomial.</strong> Para \(C = 5\) clases excluyentes con etiqueta <em>one-hot</em> \(\mathbf{y} \in \{0,1\}^C\) (\(\sum_c y_c = 1\)) y probabilidades \(\mathbf{p} = \operatorname{softmax}(\mathbf{z})\), el modelo probabilístico es una distribución categórica (multinomial de un ensayo) \(P(\mathbf{y} \mid \mathbf{x}; \boldsymbol{\theta}) = \prod_{c=1}^{C} p_c^{y_c}\). Minimizar la log-verosimilitud negativa equivale exactamente a la entropía cruzada categórica:</p>
+
+          <div class="eq" id="eq-m2-ce">
+            <div class="formula">\[
+              \ell_{\text{CE}}(\mathbf{y}, \mathbf{z}) = -\ln \prod_{c=1}^{C} p_c^{y_c} = -\sum_{c=1}^{C} y_c \ln\!\left(\frac{e^{z_c}}{\sum_{j=1}^{C} e^{z_j}}\right), \qquad \frac{\partial \ell_{\text{CE}}}{\partial z_c} = p_c - y_c.
+            \]</div>
+            <span class="eq-num"></span>
+          </div>
+
+          <p><strong>Ajuste fino (<em>transfer learning</em>) y aumento de datos.</strong> En <code>MobileNetV2</code> (<a class="cita" href="#ref-sandler2018">Sandler et al., 2018</a>), que emplea convoluciones separables en profundidad con residuos invertidos, se inicializan los pesos \(\boldsymbol{\theta}_{\text{base}}\) preentrenados en ImageNet (guardados offline en <code>mobilenet_v2_imagenet.pth</code>), se congelan los bloques tempranos (bordes y texturas universales) y se descongelan únicamente los últimos \(B\) bloques junto con la cabeza lineal clasificadora. Durante entrenamiento, cada imagen \(I\) pasa por una transformación afín estocástica \(\mathcal{T}_{\alpha, \Delta x, \Delta y, \gamma}(I)\) (rotación \(\alpha \in [-10^\circ, 10^\circ]\), traslación y escala leves, más variación de brillo/contraste), <em>sin reflexión horizontal</em> para preservar la lateralidad de volante y manos.</p>
+
+          <p><strong>Métricas de clasificación e interpretabilidad (Grad-CAM).</strong> Sea \(TP_c, FP_c, FN_c\) los conteos de la clase \(c\): \(\operatorname{Precisión}_c = \frac{TP_c}{TP_c + FP_c}\), \(\operatorname{Sensibilidad}_c = \frac{TP_c}{TP_c + FN_c}\), \(F_{1,c} = \frac{2\,\text{Prec}_c\,\text{Sens}_c}{\text{Prec}_c + \text{Sens}_c}\) y \(F_{1,\text{macro}} = \frac{1}{C}\sum_{c=1}^C F_{1,c}\). Para verificar qué regiones sustentan la predicción se aplicó <strong>Grad-CAM</strong> (<a class="cita" href="#ref-selvaraju2017">Selvaraju et al., 2017</a>) sobre la última capa convolucional \(A \in \mathbb{R}^{K \times H' \times W'}\) (<code>features[-1]</code>, tamaño \(1280 \times 4 \times 4\)):</p>
+
+          <div class="eq" id="eq-m2-gradcam">
+            <div class="formula">\[
+              \alpha_k^c = \frac{1}{H' W'} \sum_{u=1}^{H'} \sum_{v=1}^{W'} \frac{\partial z_c}{\partial A^k_{u,v}}, \qquad
+              L_{\text{Grad-CAM}}^c = \operatorname{ReLU}\!\left(\sum_{k=1}^{K} \alpha_k^c A^k\right).
+            \]</div>
+            <span class="eq-num"></span>
+          </div>
+
+          <h3 id="m2-modelado">Modelo de referencia, redes neuronales y comparación justa</h3>
+          <p>Sobre las mismas particiones anti-fuga se compararon tres familias: (1) <strong>Referencia:</strong> regresión logística multinomial con estandarización sobre los 1 280 atributos extraídos por <code>MobileNetV2</code> congelada (6 405 parámetros entrenables; búsqueda sobre \(C \in \{0{,}01; 0{,}1; 1{,}0; 10{,}0\}\) en 0,25 min, ganador \(C = 0{,}01\)); (2) <strong>CNN propia desde cero:</strong> bloques <code>Conv2d → BatchNorm → ReLU → MaxPool</code> + <code>GAP</code> + <code>Dropout</code>; y (3) <strong><code>MobileNetV2</code> con ajuste fino</strong>. Para las dos familias neuronales se ejecutó búsqueda aleatoria de 12 configuraciones por familia (<a class="xref" href="#fig-m2-busqueda"></a>) con optimizador AdamW, recocido coseno y parada temprana (paciencia 5 sobre <code>val_f1_macro</code>). Ganaron la CNN de 4 bloques y 32 canales base (<code>dropout=0,2</code>, <code>lr=0,003</code>, <code>wd=0,001</code>, aumento leve; 390 181 parámetros) y <code>MobileNetV2</code> con 6 bloques descongelados (<code>dropout=0,2</code>, <code>lr=0,001</code>, <code>wd=0,0</code>, aumento moderado; 1 806 021 parámetros entrenables de 2 230 277 totales), ilustradas en la <a class="xref" href="#fig-m2-arq"></a> y la <a class="xref" href="#fig-m2-curvas"></a>.</p>
+
+          <div class="fig-fila">
+            <figure class="lamina" id="fig-m2-busqueda">
+              <figcaption>
+                <span class="num"></span>
+                <span class="titulo">Búsqueda aleatoria de hiperparámetros (24 configuraciones: 12 CNN propia + 12 MobileNetV2)</span>
+              </figcaption>
+              <img src="assets/img/figuras/modulo_2/fig_m2_03_busqueda_hiperparametros.png" width="2378" height="829" loading="lazy"
+                   alt="Gráfica de F1 macro en validación y tiempo de cómputo para las 12 configuraciones de CNN propia y 12 de MobileNetV2, mostrando clara superioridad del ajuste fino.">
+              <p class="nota"><em>Nota.</em> Cómputo de búsqueda en GPU (GTX 1650 Ti, FP32): 12,15 min (CNN propia) y 9,42 min (<code>MobileNetV2</code>).</p>
+            </figure>
+
+            <figure class="lamina" id="fig-m2-curvas">
+              <figcaption>
+                <span class="num"></span>
+                <span class="titulo">Curvas de aprendizaje y parada temprana (CNN propia vs. MobileNetV2)</span>
+              </figcaption>
+              <img src="assets/img/figuras/modulo_2/fig_m2_04_curvas_aprendizaje.png" width="2379" height="790" loading="lazy"
+                   alt="Evolución por época de la pérdida de entrenamiento y validación para la mejor semilla de CNN propia y MobileNetV2 con la línea vertical de parada temprana.">
+              <p class="nota"><em>Nota.</em> <code>MobileNetV2</code> desciende rápidamente en validación en las primeras épocas gracias a las representaciones preentrenadas.</p>
+            </figure>
+          </div>
+
+          <figure class="lamina" id="fig-m2-arq">
+            <figcaption>
+              <span class="num"></span>
+              <span class="titulo">Diagrama de arquitecturas neuronales finales del Módulo 2 (CNN propia y MobileNetV2)</span>
+            </figcaption>
+            <img src="assets/img/figuras/modulo_2/fig_m2_05_arquitecturas.png" width="2379" height="1068" loading="lazy"
+                 alt="Diagrama comparativo de capas, dimensiones de tensores, funciones de activación y conteo de parámetros entrenables para CNNPropia (390.181) y MobileNetV2 con 6 bloques descongelados (1.806.021).">
+            <p class="nota"><em>Nota.</em> Ambas arquitecturas reciben imágenes <code>RGB 128×128</code> normalizadas y emiten 5 <em>logits</em>.</p>
+          </figure>
+
+          <p>Cada arquitectura final se entrenó con <strong>30 semillas aleatorias independientes</strong> (no secuenciales, generadas con <code>secrets.SystemRandom</code> y fijadas en <code>modulo_2_imagenes/config.yaml</code>). La <a class="xref" href="#tab-m2-comparacion"></a> y la <a class="xref" href="#fig-m2-semillas"></a> muestran un resultado contundente: bajo partición anti-fuga estricta, las características congeladas del baseline se quedan en <code>F1 = 0,4826</code> y entrenar una CNN desde cero con ~5 047 imágenes resulta <strong>extremadamente inestable</strong> (<code>F1 = 0,4388 ± 0,2138</code>, con semillas atrapadas en mínimos locales desde <code>0,060</code> hasta <code>0,731</code>). El ajuste fino de <code>MobileNetV2</code> eleva el F1 macro promedio en <strong>+0,2571</strong> sobre el baseline y <strong>+0,3010</strong> sobre la CNN propia, reduciendo casi \(4\times\) la desviación estándar (<code>±0,0566</code>).</p>
+
+          <div class="tabla-paper" id="tab-m2-comparacion" style="--color-parte: var(--m2)">
+            <div class="titulo-tabla">
+              <span class="num"></span>
+              <span class="titulo">Comparación justa en prueba (N = 1 135, partición anti-fuga) y F1 por clase</span>
+            </div>
+            <div class="contenedor" role="region" tabindex="0" aria-label="Comparación justa de modelos del Módulo 2">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Modelo</th>
+                    <th scope="col">Configs</th>
+                    <th scope="col">Cómputo (min)</th>
+                    <th scope="col">Params entr.</th>
+                    <th scope="col">Exactitud</th>
+                    <th scope="col">F1 macro</th>
+                    <th scope="col">Segura</th>
+                    <th scope="col">Giro</th>
+                    <th scope="col">Escribir</th>
+                    <th scope="col">Hablar</th>
+                    <th scope="col">Otros</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">LogReg (congelada)</th>
+                    <td>4</td><td>0,25</td><td>6 405</td>
+                    <td>0,4837</td><td>0,4826</td>
+                    <td>0,523</td><td>0,800</td><td>0,519</td><td>0,191</td><td>0,380</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">CNN propia (30 sem.)</th>
+                    <td>12</td><td>45,99</td><td>390 181</td>
+                    <td>0,4849 ± 0,181</td><td>0,4388 ± 0,214</td>
+                    <td>0,534</td><td>0,590</td><td>0,445</td><td>0,327</td><td>0,297</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">CNN propia (mejor sem.)</th>
+                    <td>—</td><td>—</td><td>390 181</td>
+                    <td>0,6916</td><td>0,6983</td>
+                    <td>0,767</td><td>0,811</td><td>0,739</td><td>0,659</td><td>0,514</td>
+                  </tr>
+                  <tr class="mejor">
+                    <th scope="row">MobileNetV2 (30 sem.)</th>
+                    <td>12</td><td>35,93</td><td>1 806 021</td>
+                    <td><strong>0,7337 ± 0,059</strong></td><td><strong>0,7397 ± 0,057</strong></td>
+                    <td>0,741</td><td>0,917</td><td>0,830</td><td>0,670</td><td>0,541</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">MobileNetV2 (rango 30 sem.)</th>
+                    <td>—</td><td>—</td><td>1 806 021</td>
+                    <td>0,601–0,811</td><td>0,619–0,807</td>
+                    <td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>
+                  </tr>
+                  <tr class="mejor">
+                    <th scope="row">MobileNetV2 (mejor sem.)</th>
+                    <td>—</td><td>—</td><td>1 806 021</td>
+                    <td>0,7648</td><td>0,7633</td>
+                    <td>0,834</td><td>0,954</td><td>0,828</td><td>0,639</td><td>0,562</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">MobileNetV2 (ensamble 30)</th>
+                    <td>—</td><td>—</td><td>1,81 M×30</td>
+                    <td><strong>0,7885</strong></td><td><strong>0,7974</strong></td>
+                    <td>0,838</td><td>0,960</td><td>0,861</td><td>0,743</td><td>0,584</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="nota"><em>Nota.</em> Cómputo incluye búsqueda + 30 semillas (CNN: 12,15 + 33,84 min; MobileNetV2: 9,42 + 26,51 min). Fuente: <code>metricas_prueba.csv</code>, <code>metrics.json</code> y <code>comparacion_justa.json</code>.</p>
+          </div>
+
+          <h3 id="m2-evaluacion">Análisis de errores e interpretabilidad con Grad-CAM</h3>
+          <p>La matriz de confusión (<a class="xref" href="#fig-m2-cm"></a>) y la grilla de 10 aciertos y 10 errores del modelo final <code>mobilenet_v2.pt</code> (<a class="xref" href="#fig-m2-aciertos"></a>) confirman exactamente las hipótesis formuladas en el análisis descriptivo: <code>turning</code> alcanza F1 = <code>0,954</code> y <code>safe_driving</code> llega a <code>0,834</code>, mientras la confusión dominante se concentra en <strong><code>talking_phone</code> → <code>other_activities</code></strong> (39,2 % de las imágenes de hablar por teléfono) y <strong><code>texting_phone</code> → <code>other_activities</code></strong> (19,6 %). Esto obedece a dos causas verificadas visualmente:</p>
+          <ol>
+            <li><strong>Ambigüedad postural con el «cajón de sastre»:</strong> en errores de altísima confianza como <code>other_activities/06361.jpg</code> → <code>talking_phone</code> (<code>p = 0,999</code>) o <code>other_activities/06520.jpg</code> → <code>talking_phone</code> (<code>p = 0,995</code>), la persona lleva la mano al rostro (maquillaje o cabello), postura geométricamente casi indistinguible de sostener un celular en la oreja a resolución \(128 \times 128\).</li>
+            <li><strong>Desbalance de ángulos de cámara:</strong> errores como <code>turning/01724.jpg</code> → <code>other_activities</code> o <code>texting_phone/03019.jpg</code> → <code>safe_driving</code> ocurren en capturas <code>png_timestamp_rgba</code> (cámara frontal de Dhaka, apenas 2,5 % del conjunto).</li>
+          </ol>
+
+          <p><strong>Verificación con Grad-CAM (<a class="xref" href="#fig-m2-gradcam"></a>): ¿mira al conductor y al teléfono, o al fondo?</strong> Cuantificando la fracción de masa de saliencia dentro de la región central de la cabina (conductor, manos, volante y teléfono frente a bordes y ventanas), el modelo concentra el <strong>74,2 %</strong> de su atención en la zona central sobre los aciertos (rango 67 %–82 %) y el <strong>81,4 %</strong> sobre los errores (rango 74 %–92 %, <code>gradcam_diagnostico.json</code>). Visualmente, Grad-CAM ilumina las manos en el volante en <code>safe_driving</code>, la mano con celular en <code>texting_phone</code> y <code>talking_phone</code>, y el giro del torso/cabeza en <code>turning</code>. El modelo <em>sí mira al conductor y al teléfono</em>, no al paisaje exterior; incluso cuando se equivoca, suele atender la región anatómica correcta pero confunde posturas de mano-rostro similares.</p>
+
+          <div class="fig-fila">
+            <figure class="lamina" id="fig-m2-semillas">
+              <figcaption>
+                <span class="num"></span>
+                <span class="titulo">Variabilidad en prueba a través de las 30 semillas aleatorias</span>
+              </figcaption>
+              <img src="assets/img/figuras/modulo_2/fig_m2_06_semillas.png" width="2278" height="868" loading="lazy"
+                   alt="Diagramas de caja de exactitud y F1 macro en 30 semillas para CNN propia y MobileNetV2 frente a la línea de regresión logística congelada.">
+              <p class="nota"><em>Nota.</em> El ajuste fino sobre <code>MobileNetV2</code> reduce la dispersión casi 4× respecto a entrenar una CNN desde cero.</p>
+            </figure>
+
+            <figure class="lamina" id="fig-m2-cm">
+              <figcaption>
+                <span class="num"></span>
+                <span class="titulo">Matriz de confusión de MobileNetV2 (mejor semilla) en el conjunto de prueba</span>
+              </figcaption>
+              <img src="assets/img/figuras/modulo_2/fig_m2_07_matriz_confusion.png" width="1481" height="1217" loading="lazy"
+                   alt="Matriz de confusión 5x5 con conteos y porcentajes por fila para MobileNetV2 en prueba, destacando alta diagonal en turning y safe_driving y confusión entre talking_phone y other_activities.">
+              <p class="nota"><em>Nota.</em> Nótese que gran parte de las confusiones ocurren entre clases de distracción entre sí, lo que mejora notablemente el desempeño binario de alerta.</p>
+            </figure>
+          </div>
+
+          <div class="fig-fila">
+            <figure class="lamina" id="fig-m2-aciertos">
+              <figcaption>
+                <span class="num"></span>
+                <span class="titulo">Muestra de 10 aciertos y 10 errores en prueba (MobileNetV2)</span>
+              </figcaption>
+              <img src="assets/img/figuras/modulo_2/fig_m2_09_aciertos_errores.png" width="2435" height="2009" loading="lazy"
+                   alt="Grilla con 10 imágenes correctamente clasificadas y 10 mal clasificadas en prueba, anotadas con clase real, predicción y probabilidad asignada.">
+              <p class="nota"><em>Nota.</em> Los errores revelan similitud geométrica entre ajustar el rostro/cabello y hablar por teléfono, y mayor error en capturas frontales subrepresentadas.</p>
+            </figure>
+
+            <figure class="lamina" id="fig-m2-gradcam">
+              <figcaption>
+                <span class="num"></span>
+                <span class="titulo">Mapas de interpretabilidad Grad-CAM sobre 5 aciertos y 5 errores</span>
+              </figcaption>
+              <img src="assets/img/figuras/modulo_2/fig_m2_10_gradcam.png" width="2435" height="2009" loading="lazy"
+                   alt="Mapas de calor Grad-CAM superpuestos sobre imágenes de aciertos y errores, mostrando activación concentrada en las manos, el volante, el rostro y el teléfono celular.">
+              <p class="nota"><em>Nota.</em> Masa de saliencia central promedio: 74,2 % en aciertos y 81,4 % en errores (sin dependencia espuria del fondo).</p>
+            </figure>
+          </div>
+
+          <h3 id="m2-negocio">Respuestas a las preguntas de negocio</h3>
+
+          <h4>1. Política de alertas y elección de umbral por cada 1 000 imágenes</h4>
+          <p>Agrupamos las cinco clases en <strong>«sin alerta»</strong> = {<code>safe_driving</code>, <code>turning</code>} (conducción atenta y maniobra legítima de giro) y <strong>«con alerta»</strong> = {<code>texting_phone</code>, <code>talking_phone</code>, <code>other_activities</code>} (comportamientos distractivos o de somnolencia que elevan el riesgo de siniestro). La probabilidad agregada de alerta es \(P(\text{alerta}) = p_{\text{texting}} + p_{\text{talking}} + p_{\text{other}}\). Porque las confusiones entre <code>talking_phone</code> y <code>other_activities</code> permanecen dentro del grupo «con alerta», el F1 binario de alerta de <code>MobileNetV2</code> salta hasta <strong>0,931</strong> (<a class="xref" href="#tab-m2-umbrales"></a> y <a class="xref" href="#fig-m2-umbrales"></a>).</p>
+
+          <div class="tabla-paper" id="tab-m2-umbrales" style="--color-parte: var(--m2)">
+            <div class="titulo-tabla">
+              <span class="num"></span>
+              <span class="titulo">Falsas alarmas (FA) y distracciones omitidas (DO) por cada 1 000 imágenes según umbral de alerta</span>
+            </div>
+            <div class="contenedor" role="region" tabindex="0" aria-label="Política de alertas por cada 1000 imágenes">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Modelo y umbral</th>
+                    <th scope="col">FA / 1 000</th>
+                    <th scope="col">DO / 1 000</th>
+                    <th scope="col">Precisión</th>
+                    <th scope="col">Sensibilidad</th>
+                    <th scope="col">F1 alerta</th>
+                    <th scope="col">Costo \(k=1\)</th>
+                    <th scope="col">Costo \(k=5\)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">Referencia LogReg · \(u = 0{,}50\)</th><td>154,2</td><td>75,8</td><td>0,771</td><td>0,873</td><td>0,819</td><td>230,0</td><td>533,0</td></tr>
+                  <tr><th scope="row">MobileNetV2 · \(u = 0{,}20\)</th><td>79,3</td><td><strong>20,3</strong></td><td>0,879</td><td><strong>0,966</strong></td><td>0,920</td><td>99,6</td><td><strong>180,6</strong></td></tr>
+                  <tr><th scope="row">MobileNetV2 · \(u = 0{,}30\)</th><td>65,2</td><td>30,8</td><td>0,896</td><td>0,948</td><td>0,922</td><td>96,0</td><td>219,4</td></tr>
+                  <tr class="mejor"><th scope="row">MobileNetV2 · \(u = 0{,}40\) (recomendado)</th><td><strong>42,3</strong></td><td><strong>40,5</strong></td><td>0,929</td><td>0,932</td><td><strong>0,931</strong></td><td><strong>82,8</strong></td><td>244,9</td></tr>
+                  <tr><th scope="row">MobileNetV2 · \(u = 0{,}50\)</th><td>30,8</td><td>54,6</td><td>0,946</td><td>0,908</td><td>0,927</td><td>85,5</td><td>304,0</td></tr>
+                  <tr><th scope="row">MobileNetV2 · \(u = 0{,}60\)</th><td>21,2</td><td>61,7</td><td>0,962</td><td>0,896</td><td>0,928</td><td>82,8</td><td>329,5</td></tr>
+                  <tr><th scope="row">MobileNetV2 (ensamble) · \(u = 0{,}70\)</th><td>24,7</td><td>30,8</td><td>0,958</td><td>0,948</td><td>0,953</td><td>55,5</td><td>178,9</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="nota"><em>Nota.</em> Fuente: <code>modulo_2_imagenes/artifacts/alerta_umbrales.csv</code>. Costo \(k = \text{FA} + k\cdot \text{DO}\) por cada 1 000 imágenes.</p>
+          </div>
+
+          <p><strong>Umbral elegido:</strong> para el modelo individual desplegable en borde (<code>mobilenet_v2.pt</code>), elegimos <strong>\(u = 0{,}40\)</strong> en operación estándar (maximiza el F1 de alerta en <code>0,931</code>, reduce las falsas alarmas casi \(4\times\) frente al baseline —42,3 vs. 154,2— y mantiene 93,2 % de sensibilidad). En tramos críticos de montaña o conducción nocturna donde omitir una distracción cuesta \(k \ge 5\text{–}10\) veces una falsa alarma, el sistema puede bajar dinámicamente a <strong>\(u = 0{,}20\)</strong> (solo 20,3 omisiones/1 000, sensibilidad 96,6 %), mitigando falsas alarmas mediante un filtro temporal de persistencia (exigir 3 cuadros consecutivos por encima del umbral).</p>
+
+          <figure class="lamina" id="fig-m2-umbrales">
+            <figcaption>
+              <span class="num"></span>
+              <span class="titulo">Compromiso entre falsas alarmas y distracciones omitidas por cada 1 000 imágenes según el umbral</span>
+            </figcaption>
+            <img src="assets/img/figuras/modulo_2/fig_m2_08_alerta_umbrales.png" width="2379" height="868" loading="lazy"
+                 alt="Curvas de falsas alarmas versus distracciones omitidas por cada 1000 imágenes y costo asimétrico para el baseline, CNN propia y MobileNetV2 variando el umbral entre 0,1 y 0,9.">
+            <p class="nota"><em>Nota.</em> <code>MobileNetV2</code> domina en todo el rango de umbrales, desplazando la frontera de Pareto sustancialmente hacia el origen.</p>
+          </figure>
+
+          <h4>2. Generalización a una flota colombiana y plan de validación piloto</h4>
+          <p>Nuestra auditoría forense demostró que el conjunto mezcla fotos laterales de autos (91,1 %) con capturas de celular/PNG en Dhaka (volante a la derecha, tráfico urbano de día). Al pasar a buses intermunicipales colombianos anticipamos una <strong>caída de desempeño por cambio de dominio</strong> (<em>domain shift</em>): volante al lado izquierdo, posición más elevada de cabina y ángulo fijo desde el parabrisas, conducción nocturna en carretera con luz infrarroja, uniformes, gafas de sol y oclusiones por el parasol o la palanca. Antes de activar alertas reales proponemos un protocolo de validación en tres fases: (1) capturar un piloto anonimizado en 5 buses reales (día y noche, mínimo 15 conductores distintos), (2) evaluar en <em>modo sombra</em> (registrando predicciones sin emitir pitidos) con partición estricta <strong>por conductor</strong>, y (3) realizar ajuste fino incremental y recalibración del umbral sobre la curva de falsas alarmas por hora de conducción real.</p>
+
+          <h4>3. Medidas preventivas complementarias</h4>
+          <p>Dado que el uso del teléfono (<code>texting_phone</code> + <code>talking_phone</code>) explica más del 42 % de las muestras y <code>other_activities</code> concentra somnolencia, alimentación y manipulación de cabina, la alerta visual no debe actuar sola. Recomendamos: (a) política de <strong>cero celular en mano</strong> con bloqueo de notificaciones durante marcha y comunicación exclusiva vía radiofrecuencia/manos libres homologado, (b) gestión activa de <strong>fatiga y pausas obligatorias</strong> alineada con el tope de 10 h diarias y 42 h semanales del Módulo 1, (c) capacitación con retroalimentación positiva no punitiva apoyada en reportes agregados del PESV, y (d) auditoría ergonómica del tablero para reducir alcances manuales fuera de la línea de visión.</p>
+        </section>
+
+        <!-- ================================================================
+             MÓDULO 3 — RECOMENDACIÓN DE DESTINOS DE VIAJE
+             ================================================================ -->
+        <section id="modulo-3" data-parte="m3">
+          <h2>Módulo 3: Recomendación de destinos de viaje</h2>
+          <p class="antetitulo">Sistemas de recomendación · Diagnóstico sintético, MF-BPR y Dos Torres</p>
+
+          <h3 id="m3-caso-uso">Caso de uso y flujo de recomendación</h3>
+          <p>Para su nueva línea de turismo internacional en alianza con operadores de India, la empresa mostrará un bloque personalizado de <strong>\(K\) destinos recomendados</strong> (con \(K = 10\) como referencia de evaluación y selector configurable en la aplicación web) en dos canales: la <strong>página de inicio de la aplicación</strong> y los <strong>correos poscompra</strong> enviados a clientes frecuentes. Cuando el usuario ya tiene historial, el recomendador dispone de sus visitas y reseñas previas más su perfil demográfico y preferencias declaradas; cuando se trata de un cliente nuevo sin historial (<em>cold-start</em>), únicamente dispone del listado de preferencias temáticas que el cliente selecciona al ingresar.</p>
+
+          <h3 id="m3-datos">Datos, análisis descriptivo y evidencia de origen sintético</h3>
+          <p>El conjunto utilizado es <em>Travel Recommendation Dataset (India Travel Recommender System Dataset)</em> publicado en Kaggle (<a class="cita" href="#ref-mehra2024">Mehra, 2024</a>) y versionado íntegramente en <code>modulo_3_recomendacion/data/kaggle/</code>. Reúne cuatro tablas: <strong>999 usuarios</strong> (<code>UserID</code>, <code>Name</code>, <code>Email</code>, <code>Preferences</code>, <code>Gender</code>, <code>NumberOfAdults</code>, <code>NumberOfChildren</code>), <strong>1 000 IDs de destino</strong> (<code>DestinationID</code>, <code>Name</code>, <code>State</code>, <code>Type</code>, <code>Popularity</code>, <code>BestTimeToVisit</code>), <strong>999 visitas</strong> (<code>ExperienceRating</code> en escala entera 1–5) y <strong>999 reseñas</strong> (<code>Rating</code> en escala 1–5). En conjunto suman <strong>1 998 pares únicos usuario–destino</strong>, con una <strong>densidad de matriz de apenas 0,20 %</strong> (\(0{,}002\)); 858 usuarios tienen al menos una interacción (141 no tienen ninguna), el 29,4 % de los usuarios activos registra solo 1 interacción y el 10 % superior de destinos concentra únicamente el 23,6 % de las interacciones (<a class="xref" href="#fig-m3-cola"></a>).</p>
+
+          <aside class="callout" data-tipo="alerta">
+            <strong class="etq">Hallazgo crítico: el conjunto de datos es sintético y carece de señal real</strong>
+            La auditoría estadística de las cuatro tablas (<code>artifacts/descriptivo.json</code>) demuestra que los datos fueron generados sintéticamente de forma casi uniforme y sin correlación real entre preferencias e historial:
+            (1) los <strong>1 000 IDs de destino</strong> son exactamente <strong>200 copias repetidas de solo 5 lugares</strong> (<em>Taj Mahal</em>, <em>Goa Beaches</em>, <em>Jaipur City</em>, <em>Kerala Backwaters</em> y <em>Leh Ladakh</em>) con idéntico tipo, estado y mejor época;
+            (2) existen únicamente <strong>3 fechas de visita</strong> (<code>2024-01-01</code>, <code>2024-02-15</code>, <code>2024-03-20</code>), <strong>3 textos de reseña</strong> y <strong>3 combinaciones de preferencias</strong>, cada uno repartido en tercios exactos (<code>333 / 333 / 333</code>);
+            (3) las calificaciones 1–5 son casi uniformes y el tipo visitado coincide con las preferencias declaradas en el <strong>41,7 %</strong> de las visitas frente al <strong>40,0 %</strong> esperado al azar (\(2/5\)), con calificación media idéntica si coincide (<strong>2,906</strong>) o no coincide (<strong>2,904</strong>).
+          </aside>
+
+          <p><strong>Implicación para las conclusiones:</strong> antes de modelar se planteó la hipótesis de que las preferencias declaradas (<code>Preferences</code>) y la popularidad explicarían las visitas futuras. Los datos refutan esa hipótesis por construcción sintética: cualquier modelo que aparente «ganar» por pequeñas décimas sobre una sola semilla estaría sobreajustando ruido. Por ello incluimos explícitamente un <strong>recomendador aleatorio (30 semillas)</strong> como piso de control y pruebas estadísticas de permutación.</p>
+
+          <figure class="lamina" id="fig-m3-cola">
+            <figcaption>
+              <span class="num"></span>
+              <span class="titulo">Distribución de interacciones por usuario, por ID de destino y por los 5 lugares reales</span>
+            </figcaption>
+            <img src="assets/img/figuras/modulo_3/fig_m3_01_distribucion_interacciones.png" width="2778" height="750" loading="lazy"
+                 alt="Tres paneles mostrando la distribución de interacciones por usuario (141 sin interacciones), curva plana por ID de destino y reparto casi uniforme entre los 5 lugares reales.">
+            <p class="nota"><em>Nota.</em> A diferencia de catálogos reales de comercio o turismo (que exhiben colas largas pronunciadas), la distribución es corta y prácticamente uniforme entre los 5 lugares.</p>
+          </figure>
+
+          <h3 id="m3-particion-fundamentacion">Partición sin fuga y fundamentación matemática del Módulo 3</h3>
+          <p><strong>Partición temporal por usuario sin fuga.</strong> Para cada usuario con al menos 2 visitas se ordenaron cronológicamente sus registros por <code>VisitDate</code> (desempate reproducible con semilla 0): la visita más reciente se reservó para <strong>prueba</strong> (<strong>258 usuarios</strong>, 1 ítem relevante cada uno: 92 con \(\le 1\) interacción en entrenamiento y 166 con \(&gt; 1\)) y la penúltima para <strong>validación</strong> (<strong>78 usuarios</strong> con \(\ge 3\) visitas). Las reseñas (sin fecha) se incorporaron solo al conjunto de <strong>entrenamiento</strong> (<strong>1 662 interacciones</strong>), descartando cualquier par \((u, i)\) presente en validación o prueba. Ninguna interacción de prueba entra al entrenamiento.</p>
+
+          <p><strong>Factorización de matrices (MF) y arquitectura de Dos Torres con contenido.</strong> El modelo clásico de factorización de matrices asigna vectores latentes \(\mathbf{p}_u, \mathbf{q}_i \in \mathbb{R}^{d}\) y un sesgo de ítem \(b_i\), estimando afinidad mediante producto interno. La red neuronal de <strong>Dos Torres</strong> (<a class="xref" href="#eq-m3-modelos"></a>) concatena los <em>embeddings</em> de identificador con los vectores de contenido del usuario \(\mathbf{x}_u \in \mathbb{R}^{8}\) (preferencias <em>multi-hot</em> de 5 tipos, género, adultos y niños estandarizados) y del destino \(\mathbf{x}_i \in \mathbb{R}^{16}\) (tipo, estado, mejor temporada y popularidad estandarizada), proyectándolos mediante dos perceptrones multicapa independientes al espacio latente \(\mathbb{R}^{d}\):</p>
+
+          <div class="eq" id="eq-m3-modelos">
+            <div class="formula">\[
+              \hat{s}_{\text{MF}}(u,i) = \mathbf{p}_u^{\top}\mathbf{q}_i + b_i, \qquad
+              \mathbf{e}_u = \operatorname{MLP}_u\!\left([\mathbf{E}_u(u) \,\|\, \mathbf{x}_u]\right), \qquad
+              \mathbf{e}_i = \operatorname{MLP}_i\!\left([\mathbf{E}_i(i) \,\|\, \mathbf{x}_i]\right), \qquad
+              s(u,i) = \mathbf{e}_u^{\top}\mathbf{e}_i.
+            \]</div>
+            <span class="eq-num"></span>
+          </div>
+
+          <p><strong>Derivación probabilística de las pérdidas (BCE con muestreo de negativos y BPR).</strong> Para retroalimentación implícita, modelar la probabilidad de interacción observada como \(P(y_{ui}=1 \mid u,i) = \sigma(s_{ui})\) bajo una distribución de Bernoulli y muestrear \(k\) destinos negativos \(j_1, \dots, j_k \sim \mathcal{U}(\mathcal{I})\) por cada par positivo \((u,i)\) conduce a la log-verosimilitud negativa <strong>BCE con muestreo de negativos</strong>. Alternativamente, plantear que el usuario \(u\) prefiere el destino observado \(i\) sobre un negativo \(j\) con probabilidad \(P(i \succ_u j) = \sigma(s_{ui} - s_{uj})\) produce el criterio bayesiano <strong>BPR</strong> (<a class="cita" href="#ref-rendle2009">Rendle et al., 2009</a>):</p>
+
+          <div class="eq" id="eq-m3-perdidas">
+            <div class="formula">\[
+              \ell_{\text{BCE}}(u, i) = -\ln \sigma(s_{ui}) - \sum_{m=1}^{k} \ln \sigma(-s_{u j_m}), \qquad
+              \ell_{\text{BPR}}(u, i, j) = -\ln \sigma(s_{ui} - s_{uj}).
+            \]</div>
+            <span class="eq-num"></span>
+          </div>
+
+          <p><strong>Métricas de evaluación de ranking y cobertura.</strong> Sea \(R_u@K = (r_{u,1}, \dots, r_{u,K})\) la lista recomendada para el usuario \(u \in \mathcal{U}_{\text{test}}\) y \(T_u\) su conjunto de ítems relevantes en prueba (aquí \(|T_u| = 1\)):</p>
+
+          <div class="eq" id="eq-m3-metricas">
+            <div class="formula">\[
+              \begin{aligned}
+                \operatorname{Precision}@K &= \frac{1}{|\mathcal{U}|}\sum_{u \in \mathcal{U}} \frac{|R_u@K \cap T_u|}{K}, &
+                \operatorname{Recall}@K &= \frac{1}{|\mathcal{U}|}\sum_{u \in \mathcal{U}} \frac{|R_u@K \cap T_u|}{|T_u|}, \\
+                \operatorname{NDCG}@K &= \frac{1}{|\mathcal{U}|}\sum_{u \in \mathcal{U}} \frac{\sum_{m=1}^{K} \frac{\mathbb{1}\{r_{u,m} \in T_u\}}{\log_2(m+1)}}{\operatorname{IDCG}_u@K}, &
+                \operatorname{Cobertura}@K &= \frac{\left|\bigcup_{u \in \mathcal{U}} R_u@K\right|}{|\mathcal{I}|}.
+              \end{aligned}
+            \]</div>
+            <span class="eq-num"></span>
+          </div>
+
+          <h3 id="m3-modelado">Modelos de referencia, red neuronal y comparación justa</h3>
+          <p>Se compararon cuatro referencias (<strong>Aleatorio</strong> sobre 30 semillas, <strong>Popularidad</strong> por conteo de entrenamiento, <strong>Contenido</strong> por coincidencia de preferencias y <strong>MF-BPR</strong> con \(d=16\), 32 984 parámetros y 30 semillas en 0,33 min) frente a la red neuronal de <strong>Dos Torres con contenido</strong>. Mediante búsqueda aleatoria de 12 configuraciones (0,12 min totales en CPU) sobre <code>embedding_dim</code> \(\in \{8,16,32\}\), neuronas ocultas \(\{16,32,64\}\), <em>dropout</em> \(\{0; 0{,}1; 0{,}3\}\), negativos \(k \in \{1,4,8\}\), pérdida \(\{\text{BCE}, \text{BPR}\}\), tasa de aprendizaje y uso de IDs (<a class="xref" href="#fig-m3-busqueda"></a>), ganó la configuración <code>d=32</code>, <code>ocultas=64</code>, <code>dropout=0,3</code>, <code>k=1</code> negativo, pérdida <strong>BCE</strong>, <code>lr=0,01</code> y <code>usar_id=True</code> (<strong>73 888 parámetros entrenables</strong>: 63 968 en embeddings de ID y 9 920 en las dos torres MLP; <a class="xref" href="#fig-m3-arq"></a>). La dimensión \(d=32\) ofrece capacidad sobrada para los 5 tipos y metadatos sin explotar el conteo de parámetros, mientras <code>k=1</code> negativo con BCE evita empujar prematuramente a cero todos los puntajes en una matriz de densidad 0,2 %.</p>
+
+          <div class="fig-fila">
+            <figure class="lamina" id="fig-m3-busqueda">
+              <figcaption>
+                <span class="num"></span>
+                <span class="titulo">Búsqueda aleatoria (12 configs) y curva de aprendizaje con parada temprana (Dos Torres)</span>
+              </figcaption>
+              <img src="assets/img/figuras/modulo_3/fig_m3_06_busqueda_curvas.png" width="2380" height="736" loading="lazy"
+                   alt="Panel izquierdo con NDCG@10 en validación de las 12 configuraciones evaluadas de Dos Torres y panel derecho con pérdida de entrenamiento y NDCG de validación por época marcando la parada temprana en la época 13.">
+              <p class="nota"><em>Nota.</em> La parada temprana actúa sobre <code>val_ndcg@10</code> (mejor época = 13 en la mejor configuración); presupuesto total de búsqueda: 0,12 min.</p>
+            </figure>
+
+            <figure class="lamina" id="fig-m3-arq">
+              <figcaption>
+                <span class="num"></span>
+                <span class="titulo">Diagrama de la arquitectura Dos Torres con contenido (73 888 parámetros entrenables)</span>
+              </figcaption>
+              <img src="assets/img/figuras/modulo_3/fig_m3_07_arquitectura.png" width="2079" height="1099" loading="lazy"
+                   alt="Diagrama de las dos torres paralelas: Torre Usuario (40 -> 64 -> 32, 36.672 parámetros) y Torre Destino (48 -> 64 -> 32, 37.216 parámetros) convergiendo en el producto punto s(u,i) con pérdida BCE.">
+              <p class="nota"><em>Nota.</em> Para usuarios nuevos sin historial se entrena además una variante <em>solo contenido</em> (<code>usar_id = False</code>) sin las tablas de embedding de ID.</p>
+            </figure>
+          </div>
+
+          <h3 id="m3-evaluacion">Evaluación en prueba (30 semillas, subgrupos, 5 perfiles y t-SNE)</h3>
+          <p>La <a class="xref" href="#tab-m3-comparacion"></a>, la <a class="xref" href="#fig-m3-k"></a> y la <a class="xref" href="#fig-m3-semillas"></a> confirman el diagnóstico del EDA: sobre los 258 usuarios de prueba con \(K=10\), <strong>ningún modelo supera al azar de manera estadísticamente significativa</strong>. Dos Torres alcanza <code>NDCG@10 = 0,0049 ± 0,0027</code> frente a <code>0,0032 ± 0,0026</code> del recomendador aleatorio (prueba de permutación sobre 30 semillas: <strong>\(p = 0{,}267\)</strong>; para MF-BPR, <strong>\(p = 0{,}367\)</strong>). Incluso si se relaja el criterio y se evalúa el acierto en Top-1 a nivel de los <strong>5 lugares reales</strong> (ignorando cuál de las 200 copias de ID aparece), todos los modelos oscilan alrededor del 20,2 % esperado al azar: Aleatorio <code>19,0 %</code>, Popularidad <code>20,9 %</code>, Contenido <code>18,2 %</code>, MF-BPR <code>21,3 %</code> y Dos Torres <code>16,7 %</code> (<code>acierto_lugar_top1.json</code>).</p>
+
+          <div class="tabla-paper" id="tab-m3-comparacion" style="--color-parte: var(--m3)">
+            <div class="titulo-tabla">
+              <span class="num"></span>
+              <span class="titulo">Comparación justa en prueba (K = 10, 258 usuarios, 30 semillas en modelos estocásticos)</span>
+            </div>
+            <div class="contenedor" role="region" tabindex="0" aria-label="Comparación justa de modelos en Módulo 3">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Modelo</th>
+                    <th scope="col">Configs</th>
+                    <th scope="col">Params</th>
+                    <th scope="col">Precision@10</th>
+                    <th scope="col">Recall@10</th>
+                    <th scope="col">NDCG@10 (DE / rango)</th>
+                    <th scope="col">Cobertura</th>
+                    <th scope="col">Gini</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Aleatorio (30 sem.)</th>
+                    <td>—</td><td>0</td>
+                    <td>0,0007</td><td>0,0070</td><td>0,0032 ± 0,0026 (0,000–0,010)</td><td>92,4 %</td><td>0,348</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Popularidad</th>
+                    <td>1</td><td>0</td>
+                    <td>0,0008</td><td>0,0078</td><td>0,0026 (det.)</td><td>1,2 %</td><td>0,990</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Contenido (preferencias)</th>
+                    <td>1</td><td>0</td>
+                    <td>0,0012</td><td>0,0116</td><td>0,0067 (det.)</td><td>2,7 %</td><td>0,979</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">MF-BPR (30 sem.)</th>
+                    <td>1</td><td>32 984</td>
+                    <td>0,0009</td><td>0,0088</td><td>0,0037 ± 0,0020 (0,000–0,009)</td><td>35,3 %</td><td>0,885</td>
+                  </tr>
+                  <tr class="mejor">
+                    <th scope="row">Dos Torres (30 sem.)</th>
+                    <td>12</td><td>73 888</td>
+                    <td>0,0010</td><td>0,0102</td><td>0,0049 ± 0,0027 (0,001–0,011)</td><td>24,7 %</td><td>0,806</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="nota"><em>Nota.</em> Valor <em>p</em> frente al aleatorio: 0,267 (Dos Torres) y 0,367 (MF-BPR). Cómputo de 30 semillas MF-BPR: 0,33 min; búsqueda Dos Torres (12 configs): 0,12 min. Fuente: <code>resumen_semillas.json</code>, <code>metricas_por_k.csv</code> y <code>metrics.json</code>.</p>
+          </div>
+
+          <p><strong>Desempeño por volumen de historial (pocas vs. muchas interacciones).</strong> Al desagregar la evaluación a \(K=10\) entre usuarios con <em>pocas</em> interacciones en entrenamiento (\(\le 1\), 92 usuarios) y <em>muchas</em> (\(&gt; 1\), 166 usuarios), las métricas tampoco se despegan del azar: Dos Torres registra <code>NDCG@10 = 0,0034</code> en pocas y <code>0,0000</code> en muchas (en la semilla seleccionada por validación), MF-BPR <code>0,0033</code> frente a <code>0,0067</code>, y Contenido <code>0,0080</code> frente a <code>0,0060</code>. Tener más interacciones pasadas no ayuda cuando las visitas fueron sorteadas independientemente del gusto del usuario.</p>
+
+          <div class="fig-fila">
+            <figure class="lamina" id="fig-m3-k">
+              <figcaption>
+                <span class="num"></span>
+                <span class="titulo">Precision@K, Recall@K y NDCG@K en prueba en función de K (1 a 20)</span>
+              </figcaption>
+              <img src="assets/img/figuras/modulo_3/fig_m3_02_metricas_vs_k.png" width="2781" height="750" loading="lazy"
+                   alt="Curvas de Precision@K, Recall@K y NDCG@K para los cinco modelos evaluados frente a la línea punteada de expectativa aleatoria K/1000.">
+              <p class="nota"><em>Nota.</em> Todas las curvas de Recall@K permanecen pegadas a la recta esperada al azar \(K / |\mathcal{I}|\).</p>
+            </figure>
+
+            <figure class="lamina" id="fig-m3-semillas">
+              <figcaption>
+                <span class="num"></span>
+                <span class="titulo">Distribución de NDCG@10 a través de las 30 semillas (Aleatorio, MF-BPR y Dos Torres)</span>
+              </figcaption>
+              <img src="assets/img/figuras/modulo_3/fig_m3_03_semillas.png" width="1378" height="777" loading="lazy"
+                   alt="Diagramas de caja con puntos individuales de NDCG@10 en 30 semillas para Aleatorio, MF-BPR y Dos Torres, mostrando amplio solapamiento entre sus distribuciones.">
+              <p class="nota"><em>Nota.</em> El solapamiento total de las cajas ilustra visualmente por qué \(p = 0{,}267\) no permite afirmar superioridad sobre el azar.</p>
+            </figure>
+          </div>
+
+          <p><strong>Recomendaciones explicadas para 5 usuarios con perfiles distintos (<a class="xref" href="#tab-m3-perfiles"></a>).</strong> Aunque el modelo de Dos Torres tiende a alinear los <em>tipos</em> recomendados con las preferencias declaradas del usuario (por ejemplo, 7 <em>Beach</em> y 3 <em>Historical</em> para Anika, o 10 <em>Beach</em> para Kavya), ninguno de los 5 casos acierta el <code>DestinationID</code> exacto de prueba porque existen 200 copias indistinguibles del mismo lugar y porque el historial sintético contradice frecuentemente las preferencias (p. ej., Rohan declara <em>Nature, Adventure</em> pero visita <em>Goa Beaches</em>).</p>
+
+          <div class="tabla-paper" id="tab-m3-perfiles" style="--color-parte: var(--m3)">
+            <div class="titulo-tabla">
+              <span class="num"></span>
+              <span class="titulo">Recomendaciones Top-10 de Dos Torres explicadas para cinco perfiles distintos en prueba</span>
+            </div>
+            <div class="contenedor" role="region" tabindex="0" aria-label="Recomendaciones explicadas para cinco usuarios">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Usuario</th>
+                    <th scope="col" class="txt">Preferencias</th>
+                    <th scope="col" class="txt">Historial (entrenamiento)</th>
+                    <th scope="col" class="txt">Visita real (prueba)</th>
+                    <th scope="col" class="txt">Composición Top-10 y explicación</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Anika (#16)</th>
+                    <td class="txt">Beaches, Historical</td>
+                    <td class="txt">Jaipur City (113), Leh Ladakh (970)</td>
+                    <td class="txt">Taj Mahal (ID 176)</td>
+                    <td class="txt">7 Beach, 3 Historical (incluye Taj Mahal ID 41). Sigue sus preferencias declaradas; no acierta el ID exacto 176.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Kavya (#1)</th>
+                    <td class="txt">Beaches, Historical</td>
+                    <td class="txt">Taj Mahal (941)</td>
+                    <td class="txt">Goa Beaches (ID 467)</td>
+                    <td class="txt">10 Beach (todas copias de Goa Beaches). Coherente con preferencias y lugar real, pero falla en acertar el ID 467 entre 200 copias.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Rohan (#2)</th>
+                    <td class="txt">Nature, Adventure</td>
+                    <td class="txt">Leh Ladakh (385), Goa Beaches (707)</td>
+                    <td class="txt">Goa Beaches (ID 437)</td>
+                    <td class="txt">9 Beach, 1 Adventure. Se apoya en su historial de playa ignorando parte de <em>Nature</em>; no acierta ID 437.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Vivaan (#8)</th>
+                    <td class="txt">Nature, Adventure</td>
+                    <td class="txt">Leh Ladakh (50)</td>
+                    <td class="txt">Kerala Backwaters (ID 204)</td>
+                    <td class="txt">5 Adventure, 5 Historical. Recomienda <em>Leh Ladakh</em> coherentemente, pero mezcla <em>Taj Mahal</em> sin relación con su perfil.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Karan (#15)</th>
+                    <td class="txt">City, Historical</td>
+                    <td class="txt">Goa (222), Leh (315), Kerala (974)</td>
+                    <td class="txt">Taj Mahal (ID 701)</td>
+                    <td class="txt">6 Historical, 2 Beach, 1 City, 1 Nature. Combina preferencia histórica con historial variado; no acierta ID 701.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="nota"><em>Nota.</em> Fuente: <code>modulo_3_recomendacion/artifacts/ejemplos_usuarios.json</code>.</p>
+          </div>
+
+          <p><strong>Proyección t-SNE de los <em>embeddings</em> de destinos (<a class="xref" href="#fig-m3-tsne"></a>).</strong> El contraste entre los dos paneles sintetiza el comportamiento interno del módulo: en <strong>Dos Torres</strong>, la proyección 2D separa los 1 000 IDs en <strong>cinco clústeres limpios</strong> correspondientes a los cinco lugares/tipos reales gracias al vector de contenido \(\mathbf{x}_i$, mientras que en <strong>MF-BPR</strong> (que solo aprende de interacciones sin contenido) los 1 000 destinos forman una nube circular sin estructura porque la matriz de interacciones carece de señal colaborativa.</p>
+
+          <figure class="lamina" id="fig-m3-tsne">
+            <figcaption>
+              <span class="num"></span>
+              <span class="titulo">Proyección 2D (t-SNE) de los embeddings de destinos: Dos Torres (ID + contenido) vs. MF-BPR (solo ID)</span>
+            </figcaption>
+            <img src="assets/img/figuras/modulo_3/fig_m3_05_embeddings_tsne.png" width="2379" height="990" loading="lazy"
+                 alt="Dos proyecciones t-SNE coloreadas por tipo de destino: Dos Torres agrupa los destinos en 5 grupos definidos por contenido, mientras MF-BPR presenta una nube dispersa sin agrupamiento.">
+            <p class="nota"><em>Nota.</em> La estructura visible en Dos Torres proviene del contenido (\(\mathbf{x}_i\)), no de patrones colaborativos inexistentes en la matriz.</p>
+          </figure>
+
+          <h3 id="m3-negocio">Respuestas a las preguntas de negocio</h3>
+
+          <h4>1. Estrategias para usuarios nuevos (<em>cold-start</em>)</h4>
+          <p>Simulando los 258 usuarios de prueba sin ningún historial (<a class="xref" href="#tab-m3-coldstart"></a>), comparamos tres estrategias reales (<strong>Popularidad global</strong>, <strong>Reglas de preferencias</strong> y <strong>Dos Torres solo contenido</strong> entrenado con <code>usar_id = False</code>) junto con el piso aleatorio. A nivel de ID exacto (\(K=10\)), <em>Dos Torres solo contenido</em> obtiene el mayor NDCG puntual (<code>0,0115</code>) y mejor cobertura (<code>8,9 %</code> vs. <code>2,5 %</code> de reglas y <code>1,0 %</code> de popularidad). Sin embargo, al medir acierto Top-1 por <strong>lugar real</strong>, todas se ubican entre <code>18,2 %</code> y <code>21,3 %</code> (azar = <code>20,0 %</code>). En un lanzamiento real sin historial propio, la decisión más sensata y transparente es iniciar con <strong>reglas de preferencias + popularidad curada</strong>, capturando clics y compras reales antes de invertir en reentrenar la torre neuronal.</p>
+
+          <div class="tabla-paper" id="tab-m3-coldstart" style="--color-parte: var(--m3)">
+            <div class="titulo-tabla">
+              <span class="num"></span>
+              <span class="titulo">Comparación de estrategias para usuarios nuevos simulados en prueba (K = 10 y acierto de lugar Top-1)</span>
+            </div>
+            <div class="contenedor" role="region" tabindex="0" aria-label="Comparación de estrategias cold-start">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Estrategia <em>cold-start</em></th>
+                    <th scope="col">Precision@10</th>
+                    <th scope="col">Recall@10</th>
+                    <th scope="col">NDCG@10</th>
+                    <th scope="col">Cobertura@10</th>
+                    <th scope="col">Acierto lugar Top-1</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">Popularidad global</th><td>0,0008</td><td>0,0078</td><td>0,0026</td><td>1,0 %</td><td>21,3 %</td></tr>
+                  <tr><th scope="row">Reglas de preferencias</th><td>0,0012</td><td>0,0116</td><td>0,0067</td><td>2,5 %</td><td>18,2 %</td></tr>
+                  <tr class="mejor"><th scope="row">Dos Torres (solo contenido)</th><td>0,0023</td><td>0,0233</td><td>0,0115</td><td>8,9 %</td><td>19,0 %</td></tr>
+                  <tr><th scope="row">Aleatorio (30 sem.)</th><td>0,0007</td><td>0,0068</td><td>0,0031</td><td>92,4 %</td><td>18,2 %</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="nota"><em>Nota.</em> Fuente: <code>negocio_p1_usuarios_nuevos.csv</code> y <code>negocio_p1_acierto_lugar.json</code>.</p>
+          </div>
+
+          <h4>2. Concentración de la demanda y efecto sobre capacidad de rutas</h4>
+          <p>La <a class="xref" href="#fig-m3-conc"></a> mide la concentración por índice de Gini de exposición en Top-10 y por reparto entre los 5 lugares reales (<code>negocio_p2_concentracion_lugares.csv</code>). <strong>Popularidad</strong> (Gini <code>0,990</code>, cobertura <code>1,2 %</code>) y <strong>Contenido</strong> (Gini <code>0,979</code>, cobertura <code>2,7 %</code>) concentran casi todas las impresiones en pocos IDs —hasta <strong>36,7 %</strong> en <em>Taj Mahal</em> con Contenido y <strong>29,8 %</strong> con Popularidad frente al 20,4 % histórico—. <strong>Dos Torres</strong> reduce el Gini a <code>0,806</code> (cobertura <code>24,7 %</code>) y equilibra más los 5 lugares (entre 15,9 % en <em>Jaipur</em> y 25,6 % en <em>Leh Ladakh</em>). Si la empresa operara un recomendador fuertemente concentrado en 1 o 2 destinos, crearía cuellos de botella en cupos aéreos, hoteles y convenios locales, elevando tarifas en el destino saturado mientras deja sin vender cupos en el resto del portafolio.</p>
+
+          <figure class="lamina" id="fig-m3-conc">
+            <figcaption>
+              <span class="num"></span>
+              <span class="titulo">Concentración de recomendaciones (Gini), exposición por decil de popularidad y reparto entre los 5 lugares</span>
+            </figcaption>
+            <img src="assets/img/figuras/modulo_3/fig_m3_04_cobertura_concentracion.png" width="2978" height="777" loading="lazy"
+                 alt="Tres paneles con curva de Lorenz/Gini de exposición en Top-10, porcentaje de recomendaciones por decil de popularidad y barras apiladas del reparto entre los 5 lugares reales.">
+            <p class="nota"><em>Nota.</em> Popularidad y Contenido concentran más del 97 % de la exposición en menos del 3 % de los IDs; Dos Torres diversifica moderadamente el catálogo.</p>
+          </figure>
+
+          <h4>3. Simulación de campaña promocional para un único destino</h4>
+          <p>Bajo los supuestos explícitos definidos en <code>config.yaml</code> —mostrar la campaña de un único destino al <strong>grupo de 100 usuarios con mayor puntaje predicho</strong> por Dos Torres y asumir una <strong>tasa de conversión de 2 % condicionada a interés real</strong> (<code>tasa_conversion_base = 0,02</code>)— la <a class="xref" href="#tab-m3-campana"></a> muestra que los únicos destinos con <em>lift</em> ligeramente superior a 1 son <strong>Kerala Backwaters</strong> (<code>lift = 1,17×</code>; grupo objetivo con 60 % de perfiles <em>Nature, Adventure</em>; <strong>0,50 conversiones esperadas</strong> frente a 0,43 sin modelo) y <strong>Taj Mahal</strong> (<code>lift = 1,09×</code>; 64 % <em>Beaches, Historical</em>; <strong>0,50</strong> vs. 0,46). Los otros tres destinos obtienen <em>lift</em> inferior a 1 (0,86–0,95). La conclusión de negocio es transparente: una ganancia esperada de <strong>+0,07 conversiones cada 100 impactos</strong> es ruido estadístico derivado de la naturaleza sintética del dataset; la campaña promocional debe segmentarse inicialmente por preferencias declaradas reales y validarse con una prueba A/B en producción.</p>
+
+          <div class="tabla-paper" id="tab-m3-campana" style="--color-parte: var(--m3)">
+            <div class="titulo-tabla">
+              <span class="num"></span>
+              <span class="titulo">Simulación de campaña dirigida a los 100 usuarios con mayor puntaje (conversión base = 2 % si hay interés)</span>
+            </div>
+            <div class="contenedor" role="region" tabindex="0" aria-label="Simulación de campaña para un destino">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Destino candidato</th>
+                    <th scope="col">Tipo</th>
+                    <th scope="col">\(P(\text{int.})\) grupo</th>
+                    <th scope="col">\(P(\text{int.})\) base</th>
+                    <th scope="col"><em>Lift</em></th>
+                    <th scope="col">Conv. modelo</th>
+                    <th scope="col">Conv. azar</th>
+                    <th scope="col" class="txt">Segmento predominante</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="mejor"><th scope="row">Kerala Backwaters</th><td>Nature</td><td>0,250</td><td>0,213</td><td><strong>1,17×</strong></td><td>0,50</td><td>0,43</td><td class="txt">60 % Nature, Adventure</td></tr>
+                  <tr><th scope="row">Taj Mahal</th><td>Historical</td><td>0,250</td><td>0,229</td><td>1,09×</td><td>0,50</td><td>0,46</td><td class="txt">64 % Beaches, Historical</td></tr>
+                  <tr><th scope="row">Leh Ladakh</th><td>Adventure</td><td>0,170</td><td>0,178</td><td>0,95×</td><td>0,34</td><td>0,36</td><td class="txt">37 % Beaches, Hist. / 32 % Nat., Adv.</td></tr>
+                  <tr><th scope="row">Goa Beaches</th><td>Beach</td><td>0,170</td><td>0,182</td><td>0,93×</td><td>0,34</td><td>0,36</td><td class="txt">54 % Beaches, Historical</td></tr>
+                  <tr><th scope="row">Jaipur City</th><td>City</td><td>0,170</td><td>0,198</td><td>0,86×</td><td>0,34</td><td>0,40</td><td class="txt">48 % City, Historical</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="nota"><em>Nota.</em> Fuente: <code>modulo_3_recomendacion/artifacts/negocio_p3_campana.csv</code>.</p>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             DISCUSIÓN INTEGRADORA, ÉTICA, USO DE IA Y CACERÍA DE ALUCINACIÓN
+             ================================================================ -->
+        <section id="discusion-global" data-parte="cierre">
+          <h2>Discusión integradora, ética y uso de IA</h2>
+          <p class="antetitulo">Balance transversal de valor · Riesgos · Cacería de la alucinación</p>
+
+          <h3 id="disc-comparativa">¿Qué aportó cada red neuronal frente al modelo de referencia?</h3>
+          <p>Al evaluar tres problemas de naturaleza muy distinta bajo el mismo estándar de comparación justa (mismas particiones sin fuga, presupuesto explícito de búsqueda, parámetros entrenables y 30 semillas independientes), emergen tres veredictos complementarios resumidos en la <a class="xref" href="#tab-cierre-sintesis"></a>:</p>
+
+          <div class="tabla-paper" id="tab-cierre-sintesis" style="--color-parte: var(--cierre)">
+            <div class="titulo-tabla">
+              <span class="num"></span>
+              <span class="titulo">Síntesis transversal: aporte real de cada red neuronal frente a su mejor modelo de referencia</span>
+            </div>
+            <div class="contenedor" role="region" tabindex="0" aria-label="Síntesis comparativa entre los tres módulos">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Módulo</th>
+                    <th scope="col" class="txt">Métrica principal (30 sem.)</th>
+                    <th scope="col" class="txt">Estabilidad y cómputo</th>
+                    <th scope="col" class="txt">Interpretabilidad</th>
+                    <th scope="col" class="txt">Veredicto para el negocio</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Módulo 1<br>Demanda</th>
+                    <td class="txt">En MAE individual SARIMA (<code>320,8</code>) supera levemente al MLP (<code>331,6</code>); pero en incertidumbre P90 el MLP arrasa (pinball <code>77,1</code> vs. <code>191,5</code>).</td>
+                    <td class="txt">Muy estable (CV ≈ 3 %); MLP tarda 5,3 min vs. 47,3 min de GRU y 0,29 min de SARIMA.</td>
+                    <td class="txt">Menor que SARIMA, pero auditable por horizonte, ruta y sensibilidad de flota.</td>
+                    <td class="txt"><strong>Sí justifica la red (MLP):</strong> ahorra 57 % en pasajeros sin atender (media) y 4,3× en vehículos sobrantes (P90).</td>
+                  </tr>
+                  <tr class="mejor">
+                    <th scope="row">Módulo 2<br>Imágenes</th>
+                    <td class="txt"><code>MobileNetV2</code> gana por +25,7 pts F1 macro al baseline congelado (<code>0,740</code> vs. <code>0,483</code>) y +30,1 pts a la CNN desde cero (<code>0,439</code>).</td>
+                    <td class="txt">Ajuste fino es 4× más estable que CNN desde cero (<code>±0,057</code> vs. <code>±0,214</code>); 35,9 min en GPU.</td>
+                    <td class="txt">Validada con Grad-CAM: 74,2 %–81,4 % de saliencia en conductor/manos/teléfono.</td>
+                    <td class="txt"><strong>Imprescindible:</strong> reduce falsas alarmas casi 4× (42,3 vs. 154,2 / 1 000) y alcanza F1 alerta de 0,931.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Módulo 3<br>Recomendación</th>
+                    <td class="txt">Dos Torres (<code>NDCG@10 = 0,0049</code>) no supera al azar (<code>0,0032</code>, <em>p</em> = 0,267) ni a Contenido/Popularidad.</td>
+                    <td class="txt">Rápido (0,12 min búsqueda), alta varianza relativa por señal nula.</td>
+                    <td class="txt">t-SNE confirma que solo agrupa el contenido explícito (5 lugares), sin señal colaborativa.</td>
+                    <td class="txt"><strong>No desplegar red:</strong> con datos sintéticos sin señal, reglas simples bastan hasta recolectar interacciones reales.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="nota"><em>Nota.</em> Elaboración propia consolidando <code>comparacion_justa.json</code> y <code>resumen_semillas.json</code> de los tres módulos.</p>
+          </div>
+
+          <h3 id="disc-aprendizajes">Aprendizajes clave del proceso de modelamiento</h3>
+          <ul>
+            <li><strong>Módulo 1 (Series de tiempo):</strong> (1) auditar la continuidad temporal antes de imputar evita fabricar meses enteros de demanda inexistente (hueco de 2024); (2) un MLP global con rezagos y calendario conocido supera a una GRU mucho más costosa en series cortas con fuerte calendario determinista; (3) la evaluación con una métrica puntual (MAE) oculta el verdadero valor operativo de una pérdida probabilística bien calibrada (pinball P90); (4) el parámetro operativo con más palanca sobre la flota no es el error del modelo, sino la política de ocupación objetivo y la capacidad vehicular.</li>
+            <li><strong>Módulo 2 (Visión por computador):</strong> (1) deduplicar únicamente por hash exacto <code>MD5</code> no evita fugas en ráfagas de video, pero umbrales perceptuales demasiado laxos (<code>pHash ≤ 8</code>) sufren encadenamiento transitivo por fondo fijo de cabina; (2) con ~5 000 imágenes libres de fuga, entrenar una CNN desde cero es altamente inestable entre semillas, mientras el ajuste fino de <code>MobileNetV2</code> estabiliza y multiplica el rendimiento; (3) Grad-CAM es indispensable para demostrar que el modelo atiende al conductor y al teléfono y no a atajos del fondo; (4) el salto de métricas multiclase (<code>F1 = 0,76</code>) a política binaria de alerta (<code>F1 = 0,93</code>) muestra la importancia de alinear la evaluación con la decisión real.</li>
+            <li><strong>Módulo 3 (Recomendación):</strong> (1) inspeccionar el conjunto antes de modelar (conteos de valores únicos, fechas, textos y correlación preferencia–visita) evita presentar hallazgos espurios sobre datos sintéticos; (2) incluir siempre un recomendador aleatorio evaluado sobre las mismas 30 semillas y pruebas de permutación es la mejor vacuna contra sobreinterpretar ruido; (3) incluso con señal colaborativa nula, proyectar embeddings con t-SNE permite verificar qué aprende realmente cada arquitectura (contenido en Dos Torres vs. ruido puro en MF-BPR).</li>
+          </ul>
+
+          <h3 id="etica">Ética, privacidad, sesgos y riesgos de implementación</h3>
+          <p>Si la empresa llevara estos tres módulos a operación real en Colombia, cada uno conlleva obligaciones éticas y legales específicas que deben diseñarse desde el inicio:</p>
+          <ul>
+            <li><strong>Privacidad y derechos laborales de los conductores (Módulo 2):</strong> instalar cámaras en cabina constituye tratamiento de datos personales e imagen biométrica regulado en Colombia por la Ley Estatutaria 1581 de 2012 de Protección de Datos Personales (<a class="cita" href="#ref-ley1581">Congreso de Colombia, 2012</a>). El despliegue ético exige autorización informada de los conductores, <strong>procesamiento local en borde sin almacenamiento continuo de video</strong> (descartando los fotogramas tras la inferencia), uso estrictamente <em>preventivo</em> de asistencia en tiempo real y no como mecanismo de sanción automática ante falsas alarmas (que incluso con \(u=0{,}40\) siguen siendo 42,3 por cada 1 000 cuadros).</li>
+            <li><strong>Riesgo de sesgo de dominio y falsa sensación de seguridad (Módulo 2):</strong> desplegar un modelo entrenado con 91,1 % de capturas laterales de autos diurnos y fotos de Dhaka sin validación en buses colombianos podría fallar silenciosamente de noche o bajo otros ángulos, generando confianza excesiva en el operador o fatiga de alertas que lleve a los conductores a tapar la cámara.</li>
+            <li><strong>Sesgos en la planeación de flota (Módulo 1):</strong> la demanda observada en SuperTransporte está censurada por oferta y omite pasajeros que abordan en carretera; sobredimensionar o subdimensionar sin considerar la vulnerabilidad de corredores rurales puede reducir frecuencias esenciales o presionar jornadas ilegales de conducción si no se respetan estrictamente los topes de la Ley 2101 de 2021 y el Decreto 1393 de 1970.</li>
+            <li><strong>Privacidad de clientes y transparencia comercial (Módulo 3):</strong> aunque el dataset público es sintético (incluso sus columnas <code>Name</code> y <code>Email</code> son ficticias), un sistema real con datos de clientes requeriría minimización de datos (excluir correos y nombres del entrenamiento), consentimiento para comunicaciones promocionales y auditoría de concentración para no monopolizar la visibilidad comercial en un solo operador aliado.</li>
+          </ul>
+
+          <h3 id="uso-ia">Uso de herramientas de inteligencia artificial y su impacto</h3>
+          <p>Durante el proyecto empleamos asistentes de IA como apoyo de ingeniería, diseño experimental y documentación, manteniendo siempre auditoría humana sobre datos crudos, derivaciones matemáticas y fuentes primarias. La <a class="xref" href="#tab-uso-ia"></a> resume los principales tipos de <em>prompts</em> utilizados y su impacto real en el resultado final.</p>
+
+          <div class="tabla-paper" id="tab-uso-ia" style="--color-parte: var(--cierre)">
+            <div class="titulo-tabla">
+              <span class="num"></span>
+              <span class="titulo">Principales prompts utilizados con herramientas de IA y balance de su impacto</span>
+            </div>
+            <div class="contenedor" role="region" tabindex="0" aria-label="Principales prompts utilizados e impacto">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Etapa / Módulo</th>
+                    <th scope="col" class="txt">Prompt representativo (síntesis)</th>
+                    <th scope="col" class="txt">Impacto positivo y correcciones humanas requeridas</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Arquitectura y CLI</th>
+                    <td class="txt">«Diseña un punto de entrada único <code>run_experiment.py</code> con <code>--demo</code> (&lt; 2 min), overrides por CLI sobre <code>config.yaml</code> y contratos <code>predict.py</code> desacoplados para Streamlit.»</td>
+                    <td class="txt">Aceleró la integración limpia entre los tres módulos y evitó notebooks sueltos; requirió ajustar orden de importación de <code>torch</code> en Windows y añadir <code>map_location="cpu"</code>.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Módulo 1</th>
+                    <td class="txt">«Construye las series diarias desde la API de SuperTransporte, imputando días faltantes y descargando ida y regreso de los tres corredores.»</td>
+                    <td class="txt">Permitió automatizar la descarga y modelado global cuasi-Poisson + P90; la revisión contra datos reales detectó el hueco de 2024 y la inexistencia de <code>05615→05001</code>.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Módulo 2</th>
+                    <td class="txt">«Implementa una partición anti-fuga combinando MD5, pHash/dHash y embeddings de MobileNetV2, más entrenamiento de 30 semillas en GPU y mapas Grad-CAM.»</td>
+                    <td class="txt">Estructuró un pipeline reproducible y rápido; la auditoría detectó 10 JPG corruptos, encadenamiento transitivo con <code>pHash ≤ 8</code> y que <code>autocast</code> FP16 era 4,5× más lento en GTX 1650 Ti.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Módulo 3</th>
+                    <td class="txt">«Audita si el dataset de Kaggle es sintético y compara Aleatorio, Popularidad, Contenido, MF-BPR y Dos Torres en 30 semillas con prueba de permutación.»</td>
+                    <td class="txt">Permitió demostrar estadísticamente la ausencia de señal real; se corrigió una comparación sesgada inicial entre mejor semilla de la red y una sola semilla aleatoria.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Documentación</th>
+                    <td class="txt">«Redacta el informe técnico estático en <code>docs/index.html</code> siguiendo <code>GUIA_DOCUMENTACION_HTML.md</code> y verificando todas las cifras contra los artefactos CSV/JSON.»</td>
+                    <td class="txt">Aseguró consistencia tipográfica, numeración automática y trazabilidad 1 a 1 de cada número; toda cita normativa y bibliográfica fue verificada manualmente.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="nota"><em>Nota.</em> El valor real de la IA radicó en la velocidad de prototipado y estructuración modular, pero la validez científica dependió por completo de la verificación empírica descrita en la siguiente subsección.</p>
+          </div>
+
+          <h3 id="caceria-alucinacion">Cacería de la alucinación</h3>
+          <aside class="callout" data-tipo="limitacion">
+            <strong class="etq">Sección en cierre — espacio reservado para completar los hallazgos #3, #4 y #5</strong>
+            Los hallazgos #1 y #2 ya se encuentran integrados desde <code>docs/caceria_alucinaciones.md</code> (revisar únicamente si desean reemplazar el resumen del prompt por el texto literal exacto). Los bloques #3 (Módulo 1 · Conceptos), #4 (Módulo 3 · Código) y #5 (Módulo 2 · por documentar por Gian) quedan estructurados con los 6 campos exigidos por la rúbrica para rellenarlos al cierre sin tocar el resto del informe.
+          </aside>
+
+          <details class="alucinacion" open>
+            <summary>Hallazgo 1 · M1: 2024 rellenado con 57 días de demanda inexistente <span class="cat">Código</span></summary>
+            <dl>
+              <dt>Prompt utilizado</dt>
+              <dd><em>[Verificar texto literal en historial]</em> Se solicitó escribir el código de carga y construcción de series de pasajeros por ruta y día para el Módulo 1 mientras terminaba la descarga.</dd>
+              <dt>Respuesta de la IA</dt>
+              <dd>Generó en <code>datos.py</code> un bucle <code>for _ in range(8): s["pasajeros"] = s["pasajeros"].fillna(s["pasajeros"].shift(7))</code> para imputar huecos de hasta 8 semanas con el mismo día de la semana anterior.</dd>
+              <dt>Cómo sospechamos</dt>
+              <dd>La tabla resumen reportaba ~400 días sin registros por ruta y casi exactamente los mismos días en las cinco rutas, lo cual apuntaba a un vacío estructural y no a huecos aleatorios.</dd>
+              <dt>Evidencia</dt>
+              <dd>Al consultar la API de <code>datos.gov.co</code> para todo 2024, el país entero solo registraba 106 498 filas (frente a ~49 millones totales) y entre 0 y 7 filas en nuestras rutas. La regla generada había fabricado <strong>57 días de enero y febrero de 2024</strong> copiando diciembre de 2023.</dd>
+              <dt>Corrección</dt>
+              <dd>Se limitó la imputación a <code>max_hueco_imputable = 7</code> días; bloques mayores quedan en <code>NaN</code> marcados con <code>hueco_largo</code> y excluidos del entrenamiento y la evaluación (ver <a class="xref" href="#fig-m1-series"></a>).</dd>
+              <dt>Lección aprendida</dt>
+              <dd>Antes de imputar una serie temporal siempre debe inspeccionarse el tamaño y la ubicación de los bloques faltantes mediante una gráfica con huecos sombreados.</dd>
+            </dl>
+          </details>
+
+          <details class="alucinacion" open>
+            <summary>Hallazgo 2 · M1: Afirmación segura de descargar el regreso Rionegro → Medellín (inexistente) <span class="cat">Datos del mundo real</span></summary>
+            <dl>
+              <dt>Prompt utilizado</dt>
+              <dd><em>[Verificar texto literal en historial]</em> Se preguntó a la IA si estaba segura de qué datos iba a descargar el script de SuperTransporte.</dd>
+              <dt>Respuesta de la IA</dt>
+              <dd>«<strong>Lo que bajará:</strong> todos los registros de esas 3 rutas y de sus 3 regresos (<code>05615→05001</code>, etc.), solo tipo <code>ORIGEN</code>. Con eso arma una serie de pasajeros por día para cada una.»</dd>
+              <dt>Cómo sospechamos</dt>
+              <dd>Al finalizar la descarga aparecieron cinco rutas y no seis; no hubo ni un registro para <code>05615→05001</code> en <code>resumen_rutas.csv</code>.</dd>
+              <dt>Evidencia</dt>
+              <dd>La API oficial de SuperTransporte devolvió cero registros con <code>municipio_origen_ruta='05615'</code> y <code>municipio_destino_ruta='05001'</code> en modalidad <code>ORIGEN</code> (ver <a class="xref" href="#tab-m1-rutas"></a>).</dd>
+              <dt>Corrección</dt>
+              <dd>Se trabajó únicamente con las cinco series reales y se documentó explícitamente en <code>fleet.py</code> y en el reporte el supuesto de simetría para el regreso Rionegro → Medellín.</dd>
+              <dt>Lección aprendida</dt>
+              <dd>La seguridad verbal de una IA no sustituye una consulta previa de conteo (<code>$select=count(*)</code>) contra la fuente primaria antes de lanzar una descarga.</dd>
+            </dl>
+          </details>
+
+          <details class="alucinacion">
+            <summary>Hallazgo 3 · M1: Ensamble de 30 redes presentado como «la red» frente a SARIMA [PENDIENTE COMPLETAR] <span class="cat">Conceptos</span></summary>
+            <dl>
+              <dt>Prompt utilizado (literal)</dt>
+              <dd><span class="pendiente">Pendiente completar desde <code>docs/caceria_alucinaciones.md</code> (prompt literal, respuesta textual de la IA, sospecha, evidencia en <code>metricas_prueba.csv</code>, corrección y lección).</span></dd>
+              <dt>Respuesta de la IA</dt>
+              <dd><em>Pendiente redactar cita textual.</em></dd>
+              <dt>Cómo sospechamos</dt>
+              <dd><em>Pendiente redactar.</em></dd>
+              <dt>Evidencia</dt>
+              <dd><em>Pendiente citar tabla <code>metricas_prueba.csv</code> (MLP individual MAE 331,6 vs. SARIMA 320,8 vs. ensamble 301,9).</em></dd>
+              <dt>Corrección</dt>
+              <dd><em>Pendiente redactar.</em></dd>
+              <dt>Lección aprendida</dt>
+              <dd><em>Pendiente redactar.</em></dd>
+            </dl>
+          </details>
+
+          <details class="alucinacion">
+            <summary>Hallazgo 4 · M3: Comparación sesgada entre mejor semilla de la red y una sola semilla aleatoria [PENDIENTE COMPLETAR] <span class="cat">Código</span></summary>
+            <dl>
+              <dt>Prompt utilizado (literal)</dt>
+              <dd><span class="pendiente">Pendiente completar desde <code>docs/caceria_alucinaciones.md</code> (prompt literal, respuesta textual, sospecha, evidencia en historial/<code>resumen_semillas.json</code>, corrección y lección).</span></dd>
+              <dt>Respuesta de la IA</dt>
+              <dd><em>Pendiente redactar cita textual.</em></dd>
+              <dt>Cómo sospechamos</dt>
+              <dd><em>Pendiente redactar.</em></dd>
+              <dt>Evidencia</dt>
+              <dd><em>Pendiente redactar.</em></dd>
+              <dt>Corrección</dt>
+              <dd><em>Pendiente redactar.</em></dd>
+              <dt>Lección aprendida</dt>
+              <dd><em>Pendiente redactar.</em></dd>
+            </dl>
+          </details>
+
+          <details class="alucinacion">
+            <summary>Hallazgo 5 · M2: Hallazgo del Módulo 2 [PENDIENTE DOCUMENTAR POR GIAN] <span class="cat">Por definir</span></summary>
+            <dl>
+              <dt>Prompt utilizado (literal)</dt>
+              <dd><span class="pendiente">Espacio reservado para el hallazgo real del Módulo 2 (ej. encadenamiento transitivo con <code>pHash ≤ 8</code>, <code>autocast</code> FP16 en GTX 1650 Ti u otro error de IA documentado con evidencia verificable).</span></dd>
+              <dt>Respuesta de la IA</dt>
+              <dd><em>Pendiente redactar cita textual.</em></dd>
+              <dt>Cómo sospechamos</dt>
+              <dd><em>Pendiente redactar.</em></dd>
+              <dt>Evidencia</dt>
+              <dd><em>Pendiente adjuntar evidencia (tabla, código o captura en <code>docs/assets/img/figuras/alucinaciones/</code>).</em></dd>
+              <dt>Corrección</dt>
+              <dd><em>Pendiente redactar.</em></dd>
+              <dt>Lección aprendida</dt>
+              <dd><em>Pendiente redactar.</em></dd>
+            </dl>
+          </details>
+        </section>
+
+        <!-- ================================================================
+             REPRODUCIBILIDAD, APLICACIÓN WEB Y VIDEOS
+             ================================================================ -->
+        <section id="reproducibilidad" data-parte="cierre">
+          <h2>Reproducibilidad, aplicación web y videos</h2>
+          <p class="antetitulo">Ejecución en un solo comando · Enlaces de entrega</p>
+
+          <p>Todos los experimentos, figuras y predicciones funcionan <strong>sin conexión a internet</strong> sobre los datos procesados en <code>modulo_*/data/</code> y los pesos guardados en <code>modulo_*/artifacts/models/</code>, con versiones fijas en <code>requirements.txt</code>. Las semillas aleatorias están documentadas y fijadas mediante <code>common.utils.fijar_semilla</code>: en los Módulos 1 y 3 las 30 corridas usan <code>42 + i</code> (\(i = 0, \dots, 29\)), mientras en el Módulo 2 las 30 corridas emplean una lista explícita de 30 semillas aleatorias no secuenciales fijadas en <code>modulo_2_imagenes/config.yaml</code>.</p>
+
+          <pre role="region" tabindex="0" aria-label="Comandos de instalación y ejecución reproducible"><code># 1. Crear entorno e instalar dependencias con versiones fijas
+python -m venv .venv
+.venv\Scripts\activate            # Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+
+# 2. Corridas de demostración en vivo (&lt; 2 minutos por módulo)
+python run_experiment.py --module 1 --demo
+python run_experiment.py --module 2 --demo
+python run_experiment.py --module 3 --demo
+
+# 3. Ejemplos de modificación de parámetros en vivo sin editar código
+python run_experiment.py --module 1 --lr 0.001 --cuantil 0.90 --ocupacion 0.85 --demo
+python run_experiment.py --module 2 --umbral 0.40 --epochs 3 --demo
+python run_experiment.py --module 3 --k 10 --embedding_dim 32 --demo
+
+# 4. Regenerar figuras desde artifacts/ sin reentrenar
+python run_experiment.py --module 1 --set etapa=figuras
+python run_experiment.py --module 2 --set etapa=figuras
+python run_experiment.py --module 3 --set etapa=figuras
+
+# 5. Levantar la aplicación web y este reporte localmente
+streamlit run app/app.py
+python -m http.server 8000 --directory docs</code></pre>
+
+          <div class="ficha" id="enlaces-entregables">
+            <header>Enlaces del proyecto y entregables finales</header>
+            <dl>
+              <dt>Repositorio Git</dt>
+              <dd><a href="https://github.com/Gmiercrack/Redes-Neuronales-y-algoritmos-Bionispirados---Trabajo-3" target="_blank" rel="noopener noreferrer">https://github.com/Gmiercrack/Redes-Neuronales-y-algoritmos-Bionispirados---Trabajo-3</a></dd>
+              <dt>Aplicación web (Streamlit)</dt>
+              <dd><em>[Pendiente enlazar URL desplegada]</em> — El enlace superior de la cabecera (<code>Aplicación web ↗</code>) está listo para redirigir a la URL final de Streamlit Community Cloud / Hugging Face Spaces.</dd>
+              <dt>Video promocional (2–3 min)</dt>
+              <dd><em>[Pendiente enlazar URL del video promocional]</em></dd>
+              <dt>Videos de contribución individual</dt>
+              <dd>Gian Carlo Mier Estrada: <em>[Pendiente enlace]</em><br>Nestor Enrique Mendoza Rueda: <em>[Pendiente enlace]</em></dd>
+            </dl>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             REFERENCIAS (APA 7.ª EDICIÓN — ORDEN ALFABÉTICO ESTRICTO)
+             ================================================================ -->
+        <section id="referencias">
+          <h2 class="sin-num">Referencias</h2>
+          <ol class="referencias">
+            <li id="ref-afridi2024">Afridi, S., Hossain, M. M., &amp; Rahman, M. M. (2024). <em>Multi-Class Driver Behavior Image Dataset</em> (Version 1) [Conjunto de datos]. Mendeley Data. <a href="https://doi.org/10.17632/mzb4b6dff3.1" target="_blank" rel="noopener noreferrer">https://doi.org/10.17632/mzb4b6dff3.1</a></li>
+            <li id="ref-afridi2025">Afridi, S., Hossain, M. M., &amp; Rahman, M. M. (2025). Multi-class driver behavior image dataset for distracted driving detection. <em>Data in Brief</em>, <em>60</em>, 111529. <a href="https://doi.org/10.1016/j.dib.2025.111529" target="_blank" rel="noopener noreferrer">https://doi.org/10.1016/j.dib.2025.111529</a></li>
+            <li id="ref-bergstra2012">Bergstra, J., &amp; Bengio, Y. (2012). Random search for hyper-parameter optimization. <em>Journal of Machine Learning Research</em>, <em>13</em>(10), 281–305. <a href="https://jmlr.org/papers/v13/bergstra12a.html" target="_blank" rel="noopener noreferrer">https://jmlr.org/papers/v13/bergstra12a.html</a></li>
+            <li id="ref-cho2014">Cho, K., van Merriënboer, B., Gulcehre, C., Bahdanau, D., Bougares, F., Schwenk, H., &amp; Bengio, Y. (2014). Learning phrase representations using RNN encoder–decoder for statistical machine translation. En A. Moschitti, B. Pang &amp; W. Daelemans (Eds.), <em>Proceedings of the 2014 Conference on Empirical Methods in Natural Language Processing (EMNLP)</em> (pp. 1724–1734). Association for Computational Linguistics. <a href="https://doi.org/10.3115/v1/D14-1179" target="_blank" rel="noopener noreferrer">https://doi.org/10.3115/v1/D14-1179</a></li>
+            <li id="ref-cst">Congreso de Colombia. (1950). <em>Código Sustantivo del Trabajo</em> (Decreto Ley 2663 de 1950, arts. 161, 162 y 172). Gestor Normativo, Función Pública. <a href="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=33104" target="_blank" rel="noopener noreferrer">https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=33104</a></li>
+            <li id="ref-ley51">Congreso de Colombia. (1983). <em>Ley 51 de 1983, por la cual se traslada el descanso remunerado de algunos días festivos</em> (art. 1). Gestor Normativo, Función Pública. <a href="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=4954" target="_blank" rel="noopener noreferrer">https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=4954</a></li>
+            <li id="ref-ley336">Congreso de Colombia. (1996). <em>Ley 336 de 1996, por la cual se adopta el Estatuto Nacional de Transporte</em> (art. 36). Gestor Normativo, Función Pública. <a href="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=346" target="_blank" rel="noopener noreferrer">https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=346</a></li>
+            <li id="ref-ley1581">Congreso de Colombia. (2012). <em>Ley Estatutaria 1581 de 2012, por la cual se dictan disposiciones generales para la protección de datos personales</em>. Gestor Normativo, Función Pública. <a href="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981" target="_blank" rel="noopener noreferrer">https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981</a></li>
+            <li id="ref-ley2101">Congreso de Colombia. (2021). <em>Ley 2101 de 2021, por medio de la cual se reduce la jornada laboral semanal de manera gradual, sin disminuir el salario de los trabajadores</em> (arts. 2 y 3). Gestor Normativo, Función Pública. <a href="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=166506" target="_blank" rel="noopener noreferrer">https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=166506</a></li>
+            <li id="ref-dane2024">Departamento Administrativo Nacional de Estadística [DANE]. (2024). <em>División Político-Administrativa de Colombia — DIVIPOLA</em>. <a href="https://www.dane.gov.co/index.php/sistema-estadistico-nacional-sen/normas-y-estandares/nomenclaturas-y-clasificaciones/divipola" target="_blank" rel="noopener noreferrer">https://www.dane.gov.co/index.php/sistema-estadistico-nacional-sen/normas-y-estandares/nomenclaturas-y-clasificaciones/divipola</a></li>
+            <li id="ref-goodfellow2016">Goodfellow, I., Bengio, Y., &amp; Courville, A. (2016). <em>Deep learning</em>. MIT Press. <a href="https://www.deeplearningbook.org/" target="_blank" rel="noopener noreferrer">https://www.deeplearningbook.org/</a></li>
+            <li id="ref-hyndman2006">Hyndman, R. J., &amp; Koehler, A. B. (2006). Another look at measures of forecast accuracy. <em>International Journal of Forecasting</em>, <em>22</em>(4), 679–688. <a href="https://doi.org/10.1016/j.ijforecast.2006.03.001" target="_blank" rel="noopener noreferrer">https://doi.org/10.1016/j.ijforecast.2006.03.001</a></li>
+            <li id="ref-ioffe2015">Ioffe, S., &amp; Szegedy, C. (2015). Batch normalization: Accelerating deep network training by reducing internal covariate shift. En F. Bach &amp; D. Blei (Eds.), <em>Proceedings of the 32nd International Conference on Machine Learning (ICML 2015)</em> (Vol. 37, pp. 448–456). PMLR. <a href="https://proceedings.mlr.press/v37/ioffe15.html" target="_blank" rel="noopener noreferrer">https://proceedings.mlr.press/v37/ioffe15.html</a></li>
+            <li id="ref-kingma2015">Kingma, D. P., &amp; Ba, J. (2015). Adam: A method for stochastic optimization. <em>3rd International Conference on Learning Representations (ICLR 2015)</em>. <a href="https://arxiv.org/abs/1412.6980" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/1412.6980</a></li>
+            <li id="ref-koenker1978">Koenker, R., &amp; Bassett, G. (1978). Regression quantiles. <em>Econometrica</em>, <em>46</em>(1), 33–50. <a href="https://doi.org/10.2307/1913643" target="_blank" rel="noopener noreferrer">https://doi.org/10.2307/1913643</a></li>
+            <li id="ref-loshchilov2019">Loshchilov, I., &amp; Hutter, F. (2019). Decoupled weight decay regularization. <em>7th International Conference on Learning Representations (ICLR 2019)</em>. <a href="https://arxiv.org/abs/1711.05101" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/1711.05101</a></li>
+            <li id="ref-mehra2024">Mehra, A. (2024). <em>Travel Recommendation Dataset (India Travel Recommender System Dataset)</em> [Conjunto de datos]. Kaggle. <a href="https://www.kaggle.com/datasets/amanmehra23/travel-recommendation-dataset" target="_blank" rel="noopener noreferrer">https://www.kaggle.com/datasets/amanmehra23/travel-recommendation-dataset</a></li>
+            <li id="ref-dec1393">Presidencia de la República de Colombia. (1970). <em>Decreto 1393 de 1970, por el cual se dicta el Estatuto Nacional del Transporte Terrestre Automotor</em> (art. 56). Gestor Normativo, Función Pública. <a href="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=66280" target="_blank" rel="noopener noreferrer">https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=66280</a></li>
+            <li id="ref-rendle2009">Rendle, S., Freudenthaler, C., Gantner, Z., &amp; Schmidt-Thieme, L. (2009). BPR: Bayesian personalized ranking from implicit feedback. En J. Bilmes &amp; A. Y. Ng (Eds.), <em>Proceedings of the Twenty-Fifth Conference on Uncertainty in Artificial Intelligence (UAI 2009)</em> (pp. 452–461). AUAI Press. <a href="https://arxiv.org/abs/1205.2618" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/1205.2618</a></li>
+            <li id="ref-sandler2018">Sandler, M., Howard, A., Zhu, M., Zhmoginov, A., &amp; Chen, L.-C. (2018). MobileNetV2: Inverted residuals and linear bottlenecks. <em>Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR 2018)</em> (pp. 4510–4520). IEEE. <a href="https://doi.org/10.1109/CVPR.2018.00474" target="_blank" rel="noopener noreferrer">https://doi.org/10.1109/CVPR.2018.00474</a></li>
+            <li id="ref-selvaraju2017">Selvaraju, R. R., Cogswell, M., Das, A., Vedantam, R., Parikh, D., &amp; Batra, D. (2017). Grad-CAM: Visual explanations from deep networks via gradient-based localization. <em>Proceedings of the IEEE International Conference on Computer Vision (ICCV 2017)</em> (pp. 618–626). IEEE. <a href="https://doi.org/10.1109/ICCV.2017.74" target="_blank" rel="noopener noreferrer">https://doi.org/10.1109/ICCV.2017.74</a></li>
+            <li id="ref-srivastava2014">Srivastava, N., Hinton, G., Krizhevsky, A., Sutskever, I., &amp; Salakhutdinov, R. (2014). Dropout: A simple way to prevent neural networks from overfitting. <em>Journal of Machine Learning Research</em>, <em>15</em>(56), 1929–1958. <a href="https://jmlr.org/papers/v15/srivastava14a.html" target="_blank" rel="noopener noreferrer">https://jmlr.org/papers/v15/srivastava14a.html</a></li>
+            <li id="ref-supertransporte2024">Superintendencia de Transporte. (2024). <em>Operación de pasajeros y despacho de vehículos en la modalidad de transporte de pasajeros por carretera</em> [Conjunto de datos, identificador <code>eh75-8ah6</code>]. Datos Abiertos Colombia. <a href="https://www.datos.gov.co/resource/eh75-8ah6" target="_blank" rel="noopener noreferrer">https://www.datos.gov.co/resource/eh75-8ah6</a></li>
+            <li id="ref-yu2001">Yu, K., &amp; Moyeed, R. A. (2001). Bayesian quantile regression. <em>Statistics &amp; Probability Letters</em>, <em>54</em>(4), 437–447. <a href="https://doi.org/10.1016/S0167-7152(01)00124-9" target="_blank" rel="noopener noreferrer">https://doi.org/10.1016/S0167-7152(01)00124-9</a></li>
+          </ol>
+        </section>
+
+      </article>
+    </main>
+  </div>
+
+  <footer class="pie">
+    <p><strong>Trabajo 3 · Redes Neuronales</strong> · Universidad Nacional de Colombia, Sede Medellín</p>
+    <p>Gian Carlo Mier Estrada · Nestor Enrique Mendoza Rueda</p>
+    <p><a href="#inicio">Volver arriba ↑</a></p>
+  </footer>
+</body>
+</html>
