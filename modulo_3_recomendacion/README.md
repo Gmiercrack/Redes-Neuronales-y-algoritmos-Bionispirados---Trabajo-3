@@ -16,6 +16,12 @@ Datos: Mehra, A. (2024). *Travel Recommendation Dataset* [Conjunto de datos]. Ka
   El tipo visitado coincide con las preferencias en 41,7 % de las visitas (al azar: 40 %).
 - Consecuencia: ningún modelo supera al aleatorio de forma significativa (`resumen_semillas.json`).
 
+## Modelos
+Aleatorio, popularidad, contenido (reglas de preferencias), MF-BPR (factorización), **NCF como el visto en
+clase** (embeddings concatenados + MLP, MSE sobre calificaciones, más variables de contenido) y **dos torres**
+con contenido (BCE con negativos). El NCF predice la calificación con RMSE 1,382 en prueba, igual que predecir
+la media global (1,380): no hay señal que aprender.
+
 ## Archivos de resultados (`artifacts/`)
 `descriptivo.json`, `metricas_por_k.csv`, `referencia_semillas.csv`, `semillas.csv`, `resumen_semillas.json`,
 `acierto_lugar_top1.json`, `busqueda.csv`, `negocio_p1_usuarios_nuevos.csv`, `negocio_p2_concentracion_lugares.csv`,

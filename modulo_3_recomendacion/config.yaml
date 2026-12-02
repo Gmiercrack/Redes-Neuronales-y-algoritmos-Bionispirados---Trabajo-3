@@ -3,7 +3,7 @@
 #   python run_experiment.py --module 3 --k 10 --embedding_dim 32
 #   python run_experiment.py --module 3 --set etapa=figuras
 
-etapa: todo                # todo | descriptivo | busqueda | semillas | figuras | negocio
+etapa: todo                # todo | descriptivo | referencia | busqueda | semillas | ncf | resumen | figuras | negocio
 
 datos:
   dir: modulo_3_recomendacion/data/kaggle   # Aman Mehra (2024), Kaggle, versionado en el repo
@@ -38,6 +38,18 @@ mf:                        # factorización de matrices con BPR (referencia clá
   lr: 0.01
   weight_decay: 0.001
   epocas: 60
+
+ncf:                       # filtrado colaborativo neuronal como en clase (MSE sobre calificaciones)
+  epocas: 100
+  batch_size: 128
+  paciencia: 10
+  weight_decay: 0.0001
+  n_configuraciones: 6
+  espacio:
+    embedding_dim: [8, 16, 32]
+    ocultas: [16, 32, 64]
+    dropout: [0.0, 0.1, 0.3]
+    lr: [0.001, 0.003, 0.01]
 
 busqueda:
   semilla: 0

@@ -98,6 +98,79 @@ class DosTorres(nn.Module):
         return self.torre_i(torch.arange(self.Xd.shape[0]))
 
 
+class NCF(nn.Module):
+    """Filtrado colaborativo neuronal (como en clase, 26-nov): embeddings de usuario y destino
+    concatenados -> MLP -> calificación predicha, entrenado con error cuadrático medio sobre las
+    calificaciones explícitas (1–5). Además de la clase, se concatenan las variables de contenido
+    del usuario y del destino (requisito del enunciado).
+        r_hat(u,i) = c + MLP([p_u, q_i, x_u, x_i]),  pérdida = mean (r_ui - r_hat)^2
+    """
+
+    def __init__(self, n_u, n_i, Xu, Xd, d=16, ocultas=32, dropout=0.1, centro=3.0):
+        super().__init__()
+        self.register_buffer("Xu", torch.tensor(Xu))
+        self.register_buffer("Xd", torch.tensor(Xd))
+        self.Eu, self.Ei = nn.Embedding(n_u, d), nn.Embedding(n_i, d)
+        nn.init.normal_(self.Eu.weight, std=0.1)
+        nn.init.normal_(self.Ei.weight, std=0.1)
+        self.centro = centro
+        self.mlp = nn.Sequential(nn.Linear(2 * d + Xu.shape[1] + Xd.shape[1], ocultas), nn.ReLU(), nn.Dropout(dropout),
+                                 nn.Linear(ocultas, ocultas // 2), nn.ReLU(), nn.Linear(ocultas // 2, 1))
+
+    def forward(self, u, i):
+        z = torch.cat([self.Eu(u), self.Ei(i), self.Xu[u], self.Xd[i]], -1)
+        return self.centro + self.mlp(z).squeeze(-1)
+
+    def todos(self):
+        n_u, n_i = self.Xu.shape[0], self.Xd.shape[0]
+        filas = []
+        for a in range(0, n_u, 100):
+            u = torch.arange(a, min(a + 100, n_u))
+            uu = u.repeat_interleave(n_i)
+            ii = torch.arange(n_i).repeat(len(u))
+            filas.append(self(uu, ii).view(len(u), n_i))
+        return torch.cat(filas)
+
+    def emb_items(self):
+        return self.Ei.weight
+
+
+def entrenar_ncf(modelo, ent_u, ent_i, ent_r, val_u, val_i, val_r, cfg_r, semilla):
+    """MSE con Adam y parada temprana sobre el RMSE de validación."""
+    from common.utils import fijar_semilla
+    fijar_semilla(semilla)
+    gen = torch.Generator().manual_seed(semilla)
+    opt = torch.optim.Adam(modelo.parameters(), lr=cfg_r["lr"], weight_decay=cfg_r.get("weight_decay", 0.0))
+    U, I, R = torch.tensor(ent_u), torch.tensor(ent_i), torch.tensor(ent_r, dtype=torch.float32)
+    Vu, Vi, Vr = torch.tensor(val_u), torch.tensor(val_i), torch.tensor(val_r, dtype=torch.float32)
+    hist = {"perdida": [], "val_rmse": []}
+    mejor, estado, mejor_ep, sin = np.inf, None, 0, 0
+    t0 = time.time()
+    bs = cfg_r.get("batch_size", 128)
+    for ep in range(cfg_r["epocas"]):
+        modelo.train()
+        perm = torch.randperm(len(U), generator=gen)
+        tot = 0.0
+        for a in range(0, len(U), bs):
+            b = perm[a:a + bs]
+            loss = F.mse_loss(modelo(U[b], I[b]), R[b])
+            opt.zero_grad(); loss.backward(); opt.step()
+            tot += loss.item() * len(b)
+        modelo.eval()
+        with torch.no_grad():
+            rv = float(torch.sqrt(F.mse_loss(modelo(Vu, Vi), Vr)))
+        hist["perdida"].append(tot / len(U)); hist["val_rmse"].append(rv)
+        if rv < mejor - 1e-5:
+            mejor, estado, mejor_ep, sin = rv, copy.deepcopy(modelo.state_dict()), ep, 0
+        else:
+            sin += 1
+        if sin >= cfg_r.get("paciencia", 10):
+            break
+    modelo.load_state_dict(estado)
+    hist.update(mejor_epoca=mejor_ep, segundos=time.time() - t0, mejor_val_rmse=mejor)
+    return modelo, hist
+
+
 def _perdida(modelo, u, i, n_i, k_neg, tipo, gen):
     j = torch.randint(0, n_i, (len(u), k_neg), generator=gen)
     s_pos = modelo(u, i)

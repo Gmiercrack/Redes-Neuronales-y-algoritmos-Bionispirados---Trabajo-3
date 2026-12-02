@@ -1,0 +1,6 @@
+{
+  "embedding_dim": 8.0,
+  "ocultas": 64.0,
+  "dropout": 0.1,
+  "lr": 0.01
+}
