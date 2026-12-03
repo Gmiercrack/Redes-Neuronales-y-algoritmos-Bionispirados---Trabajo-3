@@ -40,9 +40,12 @@ FAVICON_RUTA = RAIZ / "docs" / "assets" / "favicon.png"
 ENLACES = {
     "reporte_tecnico": "https://gmiercrack.github.io/Redes-Neuronales-y-algoritmos-Bionispirados---Trabajo-3/",
     "repositorio_git": "https://github.com/Gmiercrack/Redes-Neuronales-y-algoritmos-Bionispirados---Trabajo-3",
-    "video_promocional": "https://drive.google.com/file/d/17bbdTCtNyMupeJzLYhN4oFPyPNre4mEu/view?usp=drive_link",
+    "video_promocional": "https://drive.google.com/file/d/1DKrFIJH4qE70ACWe6Ys9pjpTw7Voukdy/view?usp=drive_link",
     "videos_individuales": [
-        ("Video · Gian Carlo Mier", ""),
+        (
+            "Video · Gian Carlo Mier",
+            "https://drive.google.com/file/d/1G-pHaTkE2RonA2b6juyTmQFOJOdDUAhI/view?usp=drive_link",
+        ),
         (
             "Video · Nestor E. Mendoza",
             "https://drive.google.com/file/d/1g0J74QJa49zxE9bJZifeJUOBUZn4merD/view?usp=drive_link",

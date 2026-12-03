@@ -1917,33 +1917,83 @@
             búsqueda aleatoria (<a class="cita" href="#ref-bergstra2012">Bergstra &amp; Bengio, 2012</a>; 12
             configuraciones por familia de red neuronal, seleccionadas por <code>val_f1_macro</code>) y 30 semillas
             aleatorias no secuenciales fijadas en <code>config.yaml</code> (<a class="xref"
-              href="#fig-m2-busqueda"></a>, <a class="xref" href="#fig-m2-curvas"></a> y <a class="xref"
-              href="#fig-m2-arq"></a>):</p>
+              href="#tab-m2-arquitecturas"></a>, <a class="xref" href="#fig-m2-busqueda"></a>, <a class="xref"
+              href="#fig-m2-curvas"></a> y <a class="xref" href="#fig-m2-arq"></a>).</p>
 
-          <ul>
-            <li><strong>Referencia (<code>referencia.py</code>):</strong> extrae 1 280 atributos con
-              <code>MobileNetV2</code> congelada, estandariza (<code>StandardScaler</code>) y ajusta una regresión
-              logística multinomial evaluando la regularización inversa \(C \in \{0{,}01,\, 0{,}1,\, 1{,}0,\, 10{,}0\}\)
-              (6 405 parámetros entrenables; ganó en el extremo de mayor regularización \(L_2\), <code>C=0,01</code>, en
-              0,25 min).</li>
-            <li><strong>CNN propia desde cero (<code>redes.py</code>):</strong> bloques <code>Conv3×3 → BatchNorm → ReLU
-                → MaxPool(2)</code> + GAP (<a class="xref" href="#eq-m2-conv"></a>) + <code>Dropout</code> + capa
-              lineal. Espacio explorado: <code>canales_base</code> \(\in \{16, 32, 48\}\), <code>bloques</code> \(\in
-              \{3, 4\}\), <code>dropout</code> \(\in \{0{,}2,\, 0{,}3,\, 0{,}5\}\), <code>lr</code> \(\in \{3\times
-              10^{-4},\, 10^{-3},\, 3\times 10^{-3}\}\), <code>weight_decay</code> \(\in \{0,\, 10^{-4},\, 10^{-3}\}\) y
-              <code>augmentacion</code> \(\in \{\text{leve}, \text{moderada}\}\). Ganadora: 4 bloques, 32 canales base,
-              <code>dropout=0,2</code>, <code>lr=0,003</code>, <code>wd=0,001</code>, aumento leve (390 181
-              parámetros).</li>
-            <li><strong><code>MobileNetV2</code> con ajuste fino (<code>redes.py</code>):</strong> espacio explorado:
-              <code>capas_descongeladas</code> \(\in \{2, 4, 6\}\), <code>dropout</code> \(\in \{0{,}2,\, 0{,}3,\,
-              0{,}5\}\), <code>lr</code> \(\in \{10^{-4},\, 3\times 10^{-4},\, 10^{-3}\}\), <code>weight_decay</code> y
-              <code>augmentacion</code>. Ganadora: 6 bloques descongelados (<code>features[13:19]</code>),
-              <code>dropout=0,2</code>, <code>lr=0,001</code>, <code>wd=0,0</code>, aumento moderado (1 806 021
-              parámetros entrenables de 2 230 277 totales). Ambas redes entrenan 20 épocas en FP32 nativo (en la GTX
-              1650 Ti sin Tensor Cores FP16, <code>autocast</code> resultó 4,5× más lento) con entropía cruzada (<a
-                class="xref" href="#eq-m2-ce"></a>), AdamW (<a class="cita" href="#ref-loshchilov2019">Loshchilov &amp;
-                Hutter, 2019</a>), recocido coseno y parada temprana (paciencia 5 sobre <code>val_loss</code>).</li>
-          </ul>
+          <div class="tabla-paper" id="tab-m2-arquitecturas" style="--color-parte: var(--m2)">
+            <div class="titulo-tabla">
+              <span class="num"></span>
+              <span class="titulo">Arquitecturas, espacios de búsqueda aleatoria y configuraciones ganadoras del Módulo
+                2</span>
+            </div>
+            <div class="contenedor" role="region" tabindex="0"
+              aria-label="Arquitecturas, espacio de búsqueda y configuraciones ganadoras del Módulo 2">
+              <table style="table-layout: fixed; width: 100%;">
+                <colgroup>
+                  <col style="width: 18%;">
+                  <col style="width: 27%;">
+                  <col style="width: 29%;">
+                  <col style="width: 26%;">
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th scope="col" style="white-space: normal; text-align: left;">Familia</th>
+                    <th scope="col" style="white-space: normal; text-align: left;">Arquitectura y entrada</th>
+                    <th scope="col" style="white-space: normal; text-align: left;">Espacio de búsqueda</th>
+                    <th scope="col" style="white-space: normal; text-align: left;">Ganadora y parámetros</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row" style="position: static; min-width: 0; white-space: normal; overflow-wrap: break-word;">
+                      Referencia LogReg<br>(<code>referencia.py</code>)</th>
+                    <td style="min-width: 0; white-space: normal; overflow-wrap: break-word; text-align: left;">
+                      <code>MobileNetV2</code> congelada (1 280 atributos) + <code>StandardScaler</code> + regresión
+                      logística multinomial.</td>
+                    <td style="min-width: 0; white-space: normal; overflow-wrap: break-word; text-align: left;">4
+                      valores de regularización inversa \(C \in \{0{,}01,\, 0{,}1,\, 1{,}0,\, 10{,}0\}\).</td>
+                    <td style="min-width: 0; white-space: normal; overflow-wrap: break-word; text-align: left;">
+                      <code>C = 0,01</code> (extremo de mayor regularización \(L_2\)); <strong>6 405</strong>
+                      parámetros; 0,25 min.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" style="position: static; min-width: 0; white-space: normal; overflow-wrap: break-word;">
+                      CNN propia<br>(<code>redes.py</code>)</th>
+                    <td style="min-width: 0; white-space: normal; overflow-wrap: break-word; text-align: left;">Bloques
+                      <code>Conv3×3 → BN → ReLU → MaxPool(2)</code> + GAP (<a class="xref" href="#eq-m2-conv"></a>) +
+                      <code>Dropout</code> + capa lineal.</td>
+                    <td style="min-width: 0; white-space: normal; overflow-wrap: break-word; text-align: left;">12
+                      configs aleatorias: <code>canales_base</code> \(\{16, 32, 48\}\), <code>bloques</code> \(\{3,
+                      4\}\), <code>dropout</code> \(\{0{,}2, 0{,}3, 0{,}5\}\), <code>lr</code> \(\{3\text{e-}4,
+                      1\text{e-}3, 3\text{e-}3\}\), <code>wd</code> \(\{0, 1\text{e-}4, 1\text{e-}3\}\), <code>aug</code>
+                      \(\{\text{leve}, \text{moderada}\}\).</td>
+                    <td style="min-width: 0; white-space: normal; overflow-wrap: break-word; text-align: left;">4
+                      bloques, 32 canales, <code>dropout=0,2</code>, <code>lr=0,003</code>, <code>wd=0,001</code>,
+                      aumento leve; <strong>390 181</strong> parámetros.</td>
+                  </tr>
+                  <tr class="mejor">
+                    <th scope="row" style="position: static; min-width: 0; white-space: normal; overflow-wrap: break-word;">
+                      <code>MobileNetV2</code> ajuste fino<br>(<code>redes.py</code>)</th>
+                    <td style="min-width: 0; white-space: normal; overflow-wrap: break-word; text-align: left;">Bloques
+                      residuales invertidos preentrenados; congela <code>features[0:13]</code> y ajusta los últimos
+                      bloques + cabeza lineal.</td>
+                    <td style="min-width: 0; white-space: normal; overflow-wrap: break-word; text-align: left;">12
+                      configs aleatorias: <code>capas_descongeladas</code> \(\{2, 4, 6\}\), <code>dropout</code>
+                      \(\{0{,}2, 0{,}3, 0{,}5\}\), <code>lr</code> \(\{1\text{e-}4, 3\text{e-}4, 1\text{e-}3\}\),
+                      <code>wd</code> y <code>aug</code>.</td>
+                    <td style="min-width: 0; white-space: normal; overflow-wrap: break-word; text-align: left;">6
+                      bloques (<code>features[13:19]</code>), <code>dropout=0,2</code>, <code>lr=0,001</code>,
+                      <code>wd=0,0</code>, aumento moderado; <strong>1 806 021</strong> / 2 230 277 parámetros.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="nota"><em>Nota.</em> Entrenamiento común de las redes neuronales: 20 épocas en FP32 nativo sobre
+              GPU GTX 1650 Ti (en Turing sin Tensor Cores FP16, <code>autocast</code> resultó 4,5× más lento), pérdida
+              de entropía cruzada (<a class="xref" href="#eq-m2-ce"></a>), optimizador AdamW (<a class="cita"
+                href="#ref-loshchilov2019">Loshchilov &amp; Hutter, 2019</a>), recocido coseno y parada temprana con
+              paciencia 5 sobre <code>val_loss</code>.</p>
+          </div>
 
           <figure class="lamina" id="fig-m2-busqueda">
             <figcaption>
@@ -3369,10 +3419,12 @@ python -m http.server 8000 --directory docs</code></pre>
                   rel="noopener noreferrer">https://redes-neuronales-y-algoritmos-bionispirados---trabajo-3-jpw3iu.streamlit.app/</a>
                 (ejecución local: <code>streamlit run app/app.py</code>).</dd>
               <dt>Video promocional (2–3 min)</dt>
-              <dd><a href="https://drive.google.com/file/d/17bbdTCtNyMupeJzLYhN4oFPyPNre4mEu/view?usp=drive_link"
+              <dd><a href="https://drive.google.com/file/d/1DKrFIJH4qE70ACWe6Ys9pjpTw7Voukdy/view?usp=drive_link"
                   target="_blank" rel="noopener noreferrer">Ver video promocional (Google Drive) ↗</a></dd>
               <dt>Videos de contribución individual</dt>
-              <dd>Gian Carlo Mier Estrada: <em>[Pendiente enlace]</em><br>Nestor Enrique Mendoza Rueda: <a
+              <dd>Gian Carlo Mier Estrada: <a
+                  href="https://drive.google.com/file/d/1G-pHaTkE2RonA2b6juyTmQFOJOdDUAhI/view?usp=drive_link"
+                  target="_blank" rel="noopener noreferrer">Ver video de contribución individual (Google Drive) ↗</a><br>Nestor Enrique Mendoza Rueda: <a
                   href="https://drive.google.com/file/d/1g0J74QJa49zxE9bJZifeJUOBUZn4merD/view?usp=drive_link"
                   target="_blank" rel="noopener noreferrer">Ver video de contribución individual (Google Drive) ↗</a>
               </dd>
