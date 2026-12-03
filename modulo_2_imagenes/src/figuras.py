@@ -68,14 +68,26 @@ def fig_curvas(d: Path, fig_dir: Path) -> Path:
         ax.plot(ep, h["val"], label="Validación (entropía cruzada)", color="#e67e22")
         mejor_ep = int(h["mejor_epoca"]) + 1
         ax.axvline(mejor_ep, color="k", ls="--", lw=0.9)
-        ax.annotate(f"Parada temprana\n(mejor época = {mejor_ep})",
-                    (mejor_ep, max(h["val"]) * 0.96), fontsize=8,
-                    xytext=(6, -4), textcoords="offset points", va="top")
+        y_min, y_max = float(min(min(h["ent"]), min(h["val"]))), float(max(max(h["ent"]), max(h["val"])))
+        y_span = max(y_max - y_min, 1e-6)
+        ax.set_ylim(y_min - 0.05 * y_span, y_max + 0.16 * y_span)
+        en_mitad_der = mejor_ep > len(ep) * 0.55
+        ax.legend(fontsize=8, frameon=False, loc="upper left" if en_mitad_der else "upper right")
+        y_ann = y_min + y_span * 0.52
+        ax.annotate(
+            f"Parada temprana\n(mejor época = {mejor_ep})",
+            xy=(mejor_ep, y_ann),
+            fontsize=8,
+            xytext=(-8 if en_mitad_der else 8, 0),
+            textcoords="offset points",
+            ha="right" if en_mitad_der else "left",
+            va="center",
+            bbox=dict(boxstyle="round,pad=0.25", fc="#FBFAF7", ec="#D6D2C8", alpha=0.92),
+        )
         titulo = "CNN propia (mejor semilla en val)" if f == "cnn_propia" else "MobileNetV2 ajuste fino (mejor semilla en val)"
         ax.set_title(titulo, loc="left", fontsize=10)
         ax.set_xlabel("Época")
         ax.set_ylabel("Pérdida (Cross-Entropy)")
-        ax.legend(fontsize=8, frameon=False)
     fig.suptitle("Curvas de aprendizaje y parada temprana (Módulo 2)", fontsize=11)
     fig.tight_layout()
     return guardar_figura(fig, fig_dir, "fig_m2_04_curvas_aprendizaje")
